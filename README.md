@@ -2,7 +2,7 @@
 
 A zero-dependency Python REST API for creating, listing, inspecting, and updating synthetic recruitment applications backed by SQLite and seeded verbatim from `input/practice-data.csv`.
 
-- **Scope:** **Task 02 — Build Application API** (SWYNEX Full Stack Development Internship, Curriculum V2).
+- **Scope:** **Task 02 — Build Application API** (SWYNEX Full Stack Development Internship, Curriculum V2), built directly from the preceding **Task 01** baseline output ([`work/task01-baseline.csv`](work/task01-baseline.csv)) and separate working copy ([`work/working-copy.csv`](work/working-copy.csv)).
 - **Stack:** Python standard library (`http.server.ThreadingHTTPServer`, `sqlite3`, `csv`, `json`, `unittest`) + self-contained offline API Explorer UI (`web/index.html`) — **zero external dependencies or CDN links**.
 - **Data Notice:** All 24 supplied records (`APPLICATION-0001`–`APPLICATION-0024`) and synthetic API examples (`APPLICATION-9001`–`9003`) are fictional practice data with zero PII, passwords, or API keys.
 
@@ -115,6 +115,8 @@ OK
 | [`input/mock-input.json`](input/mock-input.json) | Supplied JSON representation | **Unmodified** |
 | [`input/data-dictionary.csv`](input/data-dictionary.csv) | Supplied field definitions & units | **Unmodified** |
 | [`input/validation-template.csv`](input/validation-template.csv) | Supplied validation template (`T01`–`T03`) | **Unmodified** |
+| [`work/working-copy.csv`](work/working-copy.csv) | Separate working copy of supplied input saved before changes | Working copy |
+| [`work/task01-baseline.csv`](work/task01-baseline.csv) | Preceding Task 01 output (`workflow-output.csv`) used as workflow baseline | Preceding baseline |
 | [`data/synthetic-examples.json`](data/synthetic-examples.json) | Clearly labeled synthetic demo payloads (`APPLICATION-9001`–`9003`) | Synthetic fixture |
 | [`src/db.py`](src/db.py) | SQLite schema, idempotent CSV seed, audit history | Core API |
 | [`src/validation.py`](src/validation.py) | Payload validation, date classification, RBAC transition engine | Core API |
