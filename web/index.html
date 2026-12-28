@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SWYNEX · Application API Explorer</title>
+  <style>
+    :root {
+      --bg: #f2f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f6f8fc;
+      --border: #dce3ee;
+      --border-strong: #c2cddc;
+      --text: #132033;
+      --text-soft: #3b4d63;
+      --muted: #5c6f86;
+      --accent-solid: #1f5ea8;
+      --accent-teal-solid: #0f827c;
+      --cobalt: #1f5ea8;
+      --cobalt-soft: rgba(31, 94, 168, 0.11);
+      --teal: #0f827c;
+      --teal-soft: rgba(15, 130, 124, 0.12);
+      --emerald: #198754;
+      --emerald-soft: rgba(25, 135, 84, 0.12);
+      --amber: #c9770e;
+      --amber-soft: rgba(201, 119, 14, 0.13);
+      --rose: #c43c50;
+      --rose-soft: rgba(196, 60, 80, 0.11);
+      --shadow: 0 3px 14px rgba(19, 32, 51, 0.055);
+      --radius: 16px;
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 20px;
+      --sp-6: 24px;
+      --sp-8: 32px;
+    }
+
+    body.dark {
+      --bg: #0e1522;
+      --surface: #162032;
+      --surface-alt: #1e2b42;
+      --border: #2b3c57;
+      --border-strong: #3b5173;
+      --text: #edf2f8;
+      --text-soft: #c7d3e3;
+      --muted: #90a3bc;
+      --accent-solid: #2b6cb0;
+      --accent-teal-solid: #1e8a83;
+      --cobalt: #639ee6;
+      --cobalt-soft: rgba(99, 158, 230, 0.17);
+      --teal: #3fb0a8;
+      --teal-soft: rgba(63, 176, 168, 0.16);
+      --emerald: #4bb37e;
+      --emerald-soft: rgba(75, 179, 126, 0.16);
+      --amber: #e09f3e;
+      --amber-soft: rgba(224, 159, 62, 0.16);
+      --rose: #d96678;
+      --rose-soft: rgba(217, 102, 120, 0.16);
+      --shadow: 0 6px 22px rgba(2, 6, 23, 0.38);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding-bottom: var(--sp-5);
+      z-index: 40;
+      transition: width 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sidebar.collapsed { width: 74px; }
+    .sidebar.collapsed .hide-col { display: none; }
+    .sidebar.collapsed .brand-bar { padding: 0; justify-content: center; }
+    .sidebar.collapsed .nav-group { padding: var(--sp-3) var(--sp-3) var(--sp-1); }
+    .sidebar.collapsed .nav-btn { justify-content: center; padding: 10px 0; }
+
+    .brand-bar {
+      height: 64px;
+      padding: 0 var(--sp-5);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-solid);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 0.96rem; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.69rem; color: var(--muted); }
+
+    .lens-card {
+      margin: var(--sp-4) var(--sp-4) var(--sp-2);
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .lens-head { display: flex; align-items: center; gap: var(--sp-3); }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent-teal-solid);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .select, .input, textarea {
+      width: 100%;
+      padding: 9px var(--sp-3);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.83rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .lens-card .select { background: var(--surface); margin-top: var(--sp-3); font-weight: 600; font-size: 0.78rem; padding: var(--sp-2) var(--sp-3); }
+    .select:focus, .input:focus, textarea:focus { border-color: var(--cobalt); }
+    .scope-chip {
+      margin-top: var(--sp-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+    .scope-chip.readonly { background: var(--rose-soft); color: var(--rose); }
+
+    .nav-group { padding: var(--sp-3) var(--sp-4) var(--sp-1); }
+    .nav-heading {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 10px var(--sp-2);
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px var(--sp-3);
+      margin-bottom: var(--sp-1);
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-btn.active {
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border-color: rgba(31, 94, 168, 0.28);
+      box-shadow: inset 3px 0 0 var(--cobalt);
+    }
+    .nav-btn-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-ico { width: 16px; height: 16px; flex-shrink: 0; }
+    .nav-count {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .nav-count.teal { background: var(--teal-soft); color: var(--teal); border-color: rgba(15, 130, 124, 0.28); }
+    .nav-count.rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(196, 60, 80, 0.3); }
+
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      height: 64px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--sp-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+    .hamburger {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .hamburger:hover { border-color: var(--cobalt); color: var(--cobalt); }
+    .page-heading { margin: 0; font-size: 1.04rem; font-weight: 800; letter-spacing: -0.015em; white-space: nowrap; }
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px var(--sp-3);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.73rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .crumb button { border: none; background: transparent; color: var(--cobalt); font-weight: 700; font-size: 0.73rem; cursor: pointer; padding: 0 0 0 4px; }
+    @media (max-width: 680px) { .crumb { display: none; } }
+
+    .ctrl-btn, .primary-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-btn { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); }
+    .ctrl-btn:hover { border-color: var(--cobalt); color: var(--cobalt); }
+    .primary-btn { border: none; background: var(--accent-solid); color: #fff; font-weight: 700; padding: 0 var(--sp-4); }
+    .primary-btn:hover { opacity: 0.92; }
+
+    .workspace { padding: var(--sp-6) var(--sp-6) var(--sp-8); max-width: 1380px; width: 100%; margin: 0 auto; }
+    .panel-view { display: none; gap: var(--sp-5); }
+    .panel-view.active { display: grid; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--sp-6);
+      box-shadow: var(--shadow);
+    }
+    .card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+    .card-title { margin: 0; font-size: 0.96rem; font-weight: 800; letter-spacing: -0.01em; }
+    .sub-muted { font-size: 0.78rem; color: var(--muted); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); }
+    .grid-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
+    .grid-split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: var(--sp-5); }
+    @media (max-width: 980px) { .kpi-grid, .grid-two, .grid-split { grid-template-columns: 1fr; } }
+
+    .kpi { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); cursor: pointer; }
+    .kpi:hover { border-color: var(--cobalt); }
+    .kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    .kpi-value { font-size: 1.85rem; font-weight: 800; margin-top: var(--sp-1); letter-spacing: -0.03em; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .ring { width: 70px; height: 70px; position: relative; flex-shrink: 0; }
+    .ring svg { width: 70px; height: 70px; transform: rotate(-90deg); }
+    .ring-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-4); }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    .field-lbl { display: block; font-size: 0.69rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+    .pill.open, .pill.get { color: var(--emerald); background: var(--emerald-soft); border-color: rgba(25, 135, 84, 0.32); }
+    .pill.pending, .pill.patch { color: var(--amber); background: var(--amber-soft); border-color: rgba(201, 119, 14, 0.32); }
+    .pill.closed, .pill.post { color: var(--cobalt); background: var(--cobalt-soft); border-color: rgba(31, 94, 168, 0.3); }
+    .pill.lock, .pill.err { color: var(--rose); background: var(--rose-soft); border-color: rgba(196, 60, 80, 0.3); }
+    .pill.teal { color: var(--teal); background: var(--teal-soft); border-color: rgba(15, 130, 124, 0.3); }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface-alt); padding: 12px 14px; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface-alt); }
+
+    .json-box {
+      margin: 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--sp-4);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.76rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-height: 360px;
+      color: var(--text-soft);
+    }
+    .banner { padding: var(--sp-3) var(--sp-4); border-radius: 11px; border: 1px solid var(--border); background: var(--surface-alt); font-size: 0.83rem; margin-bottom: var(--sp-4); }
+    .banner.allow { border-color: rgba(25, 135, 84, 0.42); background: var(--emerald-soft); }
+    .banner.deny { border-color: rgba(196, 60, 80, 0.42); background: var(--rose-soft); }
+
+    .row-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 0.83rem; }
+    .row-line:last-child { border-bottom: none; padding-bottom: 0; }
+    .stacked { height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: var(--surface-alt); margin: var(--sp-2) 0 var(--sp-4); }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.82em; background: var(--surface-alt); border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; }
+
+    .backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.42); z-index: 35; display: none; }
+    .backdrop.show { display: block; }
+    @media (max-width: 860px) {
+      .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+      .sidebar.mobile-open { transform: translateX(0); }
+    }
+    @media (max-width: 680px) {
+      .topbar { padding: 0 var(--sp-4); }
+      .workspace { padding: var(--sp-4) var(--sp-4) var(--sp-8); }
+      .card, .kpi { padding: var(--sp-4); }
+      th, td { padding: 11px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="backdrop" id="backdrop" onclick="closeMobileNav()"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-bar">
+        <div class="brand-badge">SW</div>
+        <div class="hide-col">
+          <div class="brand-title">SWYNEX API</div>
+          <div class="brand-sub">Application REST Explorer</div>
+        </div>
+      </div>
+
+      <div class="lens-card hide-col">
+        <div class="lens-head">
+          <div class="avatar" id="lensAvatar">RC</div>
+          <div style="min-width:0;">
+            <div style="font-size:0.84rem; font-weight:800;" id="lensName">Recruiter</div>
+            <div style="font-size:0.71rem; color:var(--muted);" id="lensDesc">Active Reviewer Role</div>
+          </div>
+        </div>
+        <select class="select" id="lensRoleSelect" aria-label="Acting Reviewer Role">
+          <option value="recruiter">Acting Role: Recruiter</option>
+          <option value="viewer">Acting Role: Viewer (Read-Only)</option>
+        </select>
+        <div class="scope-chip" id="scopeChip">
+          <span id="scopeLabel">Can Update Status</span>
+          <span>RBAC</span>
+        </div>
+      </div>
+
+      <div id="sidebarNav"></div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger" onclick="toggleNav()" aria-label="Toggle navigation menu" title="Toggle menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+          <h1 class="page-heading" id="topHeading">Overview</h1>
+          <div class="crumb" id="originCrumb"></div>
+        </div>
+        <div class="topbar-right">
+          <button class="ctrl-btn" id="themeToggle" onclick="toggleTheme()">Dark Mode</button>
+          <a class="primary-btn" href="/api/openapi.json" target="_blank" style="text-decoration:none;">OpenAPI JSON</a>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <!-- OVERVIEW -->
+        <section id="view-overview" class="panel-view active">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="grid-split">
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <h2 class="card-title">REST API Endpoints</h2>
+                  <div class="sub-muted">Backed by SQLite (<code>data/applications.db</code>) seeded verbatim from <code>input/practice-data.csv</code></div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="pill get">GET</span></td><td><code>/health</code></td><td>Health check &amp; total count</td></tr>
+                    <tr><td><span class="pill get">GET</span></td><td><code>/api/applications</code></td><td>List &amp; filter records</td></tr>
+                    <tr><td><span class="pill post">POST</span></td><td><code>/api/applications</code></td><td>Create synthetic record</td></tr>
+                    <tr><td><span class="pill get">GET</span></td><td><code>/api/applications/{id}</code></td><td>Get record &amp; history</td></tr>
+                    <tr><td><span class="pill patch">PATCH</span></td><td><code>/api/applications/{id}/status</code></td><td>Update status (RBAC enforced)</td></tr>
+                    <tr><td><span class="pill get">GET</span></td><td><code>/api/applications/{id}/history</code></td><td>Audit trail from SQLite</td></tr>
+                    <tr><td><span class="pill get">GET</span></td><td><code>/api/summary</code></td><td>Live aggregate counts</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-top"><h2 class="card-title">Live Status &amp; Source Breakdown</h2></div>
+              <div class="stacked" id="stackedBar"></div>
+              <div id="breakdownRows"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LIST -->
+        <section id="view-list" class="panel-view">
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h2 class="card-title">List Applications (<code>GET /api/applications</code>)</h2>
+                <div class="sub-muted" id="listMeta">Loading records from SQLite...</div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                <input class="input" id="fQuery" type="text" placeholder="Search ID..." style="width:140px;" oninput="loadApplications()" />
+                <select class="select" id="fStatus" style="width:128px;" onchange="loadApplications()">
+                  <option value="">All Status</option>
+                  <option value="pending">pending</option>
+                  <option value="open">open</option>
+                  <option value="closed">closed</option>
+                </select>
+                <select class="select" id="fRole" style="width:132px;" onchange="loadApplications()">
+                  <option value="">All Roles</option>
+                  <option value="owner">owner</option>
+                  <option value="agent">agent</option>
+                  <option value="requester">requester</option>
+                </select>
+                <select class="select" id="fReviewer" style="width:142px;" onchange="loadApplications()">
+                  <option value="">All Reviewers</option>
+                  <option value="recruiter">recruiter</option>
+                  <option value="viewer">viewer</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Role</th><th>Status</th><th>Submitted Date</th><th>Reviewer</th><th>Source</th><th>Action</th></tr></thead>
+                <tbody id="listBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CREATE -->
+        <section id="view-create" class="panel-view">
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <h2 class="card-title">Create Synthetic Application (<code>POST /api/applications</code>)</h2>
+                  <div class="sub-muted">Creates a new record in SQLite without touching <code>input/practice-data.csv</code></div>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:var(--sp-4);">
+                <button class="ctrl-btn" onclick="fillPreset(0)">Preset: APPLICATION-9001</button>
+                <button class="ctrl-btn" onclick="fillPreset(1)">Preset: APPLICATION-9002</button>
+                <button class="ctrl-btn" onclick="fillPreset(2)">Preset: APPLICATION-9003</button>
+              </div>
+
+              <div class="form-grid">
+                <div>
+                  <label class="field-lbl" for="cId">application_id</label>
+                  <input class="input" id="cId" value="APPLICATION-9001" />
+                </div>
+                <div>
+                  <label class="field-lbl" for="cRole">role (application)</label>
+                  <select class="select" id="cRole">
+                    <option value="requester">requester</option>
+                    <option value="owner">owner</option>
+                    <option value="agent">agent</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-lbl" for="cStatus">status</label>
+                  <select class="select" id="cStatus">
+                    <option value="pending">pending</option>
+                    <option value="open">open</option>
+                    <option value="closed">closed</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-lbl" for="cReviewer">reviewer_role</label>
+                  <select class="select" id="cReviewer">
+                    <option value="recruiter">recruiter</option>
+                    <option value="viewer">viewer</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-bottom:var(--sp-4);">
+                <label class="field-lbl" for="cDate">submitted_date</label>
+                <input class="input" id="cDate" value="2026-12-29T10:00:00Z" />
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--text-soft); cursor:pointer;">
+                  <input type="checkbox" id="cStrictIso" /> Enforce <code>?strict_iso=true</code>
+                </label>
+                <button class="primary-btn" onclick="submitCreate()">POST /api/applications</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-top">
+                <h2 class="card-title">Response Inspector</h2>
+                <span class="pill" id="createHttpPill">Waiting</span>
+              </div>
+              <pre class="json-box" id="createRespBox">Submit a synthetic record to view the live HTTP response.</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATUS UPDATE -->
+        <section id="view-status" class="panel-view">
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <h2 class="card-title">Update Status (<code>PATCH /api/applications/{id}/status</code>)</h2>
+                  <div class="sub-muted">Backend enforces <code>viewer</code> read-only (<code>403</code>) &amp; terminal <code>closed</code> (<code>409</code>)</div>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div>
+                  <label class="field-lbl" for="sRecord">Application Record</label>
+                  <select class="select" id="sRecord" onchange="loadDetailHistory()"></select>
+                </div>
+                <div>
+                  <label class="field-lbl" for="sActor">acting_reviewer_role</label>
+                  <select class="select" id="sActor" onchange="setRole(this.value)">
+                    <option value="recruiter">recruiter (permitted)</option>
+                    <option value="viewer">viewer (403 read-only)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="statusBanner" class="banner">Choose a record and click a target state to execute <code>PATCH /api/applications/{id}/status</code>.</div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:var(--sp-4);">
+                <button class="ctrl-btn" onclick="submitStatus('pending')">Set &rarr; pending</button>
+                <button class="ctrl-btn" onclick="submitStatus('open')">Set &rarr; open</button>
+                <button class="ctrl-btn" onclick="submitStatus('closed')">Set &rarr; closed</button>
+              </div>
+
+              <pre class="json-box" id="statusRespBox">Status API JSON response will appear here.</pre>
+            </div>
+
+            <div class="card">
+              <div class="card-top">
+                <h2 class="card-title">SQLite Audit History</h2>
+                <span class="pill teal" id="histCountPill">0 events</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>From</th><th>To</th><th>Actor</th><th>Code</th><th>Timestamp</th></tr></thead>
+                  <tbody id="histBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VALIDATION -->
+        <section id="view-validation" class="panel-view">
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h2 class="card-title">Validation Evidence</h2>
+                <div class="sub-muted">Loaded from <code>validation/validation-results.csv</code></div>
+              </div>
+              <span class="pill open" id="valPill">0 / 0 Passing</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Test Case</th><th>Expected</th><th>Observed</th><th>Evidence</th><th>Status</th></tr></thead>
+                <tbody id="valBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TITLES = {
+      overview: "Overview",
+      list: "List Applications",
+      create: "Create Application",
+      status: "Status Updates",
+      validation: "Validation Evidence",
+    };
+
+    let allRecords = [];
+    let presets = [];
+    let valRows = [];
+    let activeView = "overview";
+    let activeRole = "recruiter";
+    let historyTrail = ["overview"];
+
+    function parseCSV(text) {
+      const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim().split("\n");
+      if (!lines.length || !lines[0]) return [];
+      const splitLine = (line) => {
+        const out = [];
+        let cur = "", q = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') q = !q;
+          else if (ch === ',' && !q) { out.push(cur); cur = ""; }
+          else cur += ch;
+        }
+        out.push(cur);
+        return out;
+      };
+      const headers = splitLine(lines[0]).map(h => h.trim());
+      return lines.slice(1).filter(Boolean).map(line => {
+        const vals = splitLine(line);
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (vals[i] ?? "").trim(); });
+        return obj;
+      });
+    }
+
+    function toggleNav() {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("backdrop");
+      if (window.innerWidth <= 860) {
+        sb.classList.toggle("mobile-open");
+        bd.classList.toggle("show", sb.classList.contains("mobile-open"));
+      } else {
+        sb.classList.toggle("collapsed");
+      }
+    }
+    function closeMobileNav() {
+      document.getElementById("sidebar").classList.remove("mobile-open");
+      document.getElementById("backdrop").classList.remove("show");
+    }
+    function toggleTheme() {
+      const dark = document.body.classList.toggle("dark");
+      localStorage.setItem("swynex-api-theme", dark ? "dark" : "light");
+      document.getElementById("themeToggle").textContent = dark ? "Light Mode" : "Dark Mode";
+    }
+
+    function setRole(role) {
+      activeRole = role;
+      document.getElementById("lensRoleSelect").value = role;
+      document.getElementById("sActor").value = role;
+      const isRo = role === "viewer";
+      document.getElementById("lensAvatar").textContent = isRo ? "VW" : "RC";
+      document.getElementById("lensName").textContent = isRo ? "Viewer" : "Recruiter";
+      document.getElementById("lensDesc").textContent = isRo ? "Read-Only Observer" : "Active Reviewer Role";
+      document.getElementById("scopeLabel").textContent = isRo ? "Read-Only (403)" : "Can Update Status";
+      document.getElementById("scopeChip").className = "scope-chip" + (isRo ? " readonly" : "");
+      renderSidebar();
+      renderCrumb();
+    }
+
+    function goView(view, selectedId = "") {
+      if (view !== activeView) {
+        historyTrail.push(view);
+        if (historyTrail.length > 5) historyTrail.shift();
+      }
+      activeView = view;
+      document.querySelectorAll(".panel-view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+      document.getElementById("topHeading").textContent = TITLES[view] || view;
+      if (view === "status" && selectedId) {
+        document.getElementById("sRecord").value = selectedId;
+        loadDetailHistory();
+      }
+      renderSidebar();
+      renderCrumb();
+      closeMobileNav();
+    }
+
+    function goBack() {
+      if (historyTrail.length > 1) {
+        historyTrail.pop();
+        const prev = historyTrail[historyTrail.length - 1];
+        activeView = prev;
+        document.querySelectorAll(".panel-view").forEach(v => v.classList.remove("active"));
+        document.getElementById("view-" + prev).classList.add("active");
+        document.getElementById("topHeading").textContent = TITLES[prev] || prev;
+        renderSidebar();
+        renderCrumb();
+      }
+    }
+
+    function renderCrumb() {
+      const hasPrev = historyTrail.length > 1;
+      document.getElementById("originCrumb").innerHTML = `
+        <span>Role: <strong>${activeRole}</strong></span>
+        <span>&rsaquo;</span>
+        <strong>${TITLES[activeView]}</strong>
+        ${hasPrev ? `<button onclick="goBack()">&larr; Back</button>` : ""}
+      `;
+    }
+
+    function ico(d) {
+      return `<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    }
+
+    function renderSidebar() {
+      const passed = valRows.filter(v => (v.pass_fail || "").toUpperCase() === "PASS").length;
+      document.getElementById("sidebarNav").innerHTML = `
+        <div class="nav-group">
+          <div class="nav-heading hide-col">API Workspace</div>
+          <button class="nav-btn ${activeView === "overview" ? "active" : ""}" onclick="goView('overview')">
+            <span class="nav-btn-left">${ico('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')}<span class="hide-col">Overview</span></span>
+            <span class="nav-count hide-col">${allRecords.length}</span>
+          </button>
+          <button class="nav-btn ${activeView === "list" ? "active" : ""}" onclick="goView('list')">
+            <span class="nav-btn-left">${ico('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>')}<span class="hide-col">List Applications</span></span>
+            <span class="nav-count hide-col">GET</span>
+          </button>
+          <button class="nav-btn ${activeView === "create" ? "active" : ""}" onclick="goView('create')">
+            <span class="nav-btn-left">${ico('<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>')}<span class="hide-col">Create Record</span></span>
+            <span class="nav-count teal hide-col">POST</span>
+          </button>
+          <button class="nav-btn ${activeView === "status" ? "active" : ""}" onclick="goView('status')">
+            <span class="nav-btn-left">${ico('<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>')}<span class="hide-col">Status Updates</span></span>
+            <span class="nav-count ${activeRole === "viewer" ? "rose" : "teal"} hide-col">PATCH</span>
+          </button>
+          <button class="nav-btn ${activeView === "validation" ? "active" : ""}" onclick="goView('validation')">
+            <span class="nav-btn-left">${ico('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}<span class="hide-col">Validation</span></span>
+            <span class="nav-count hide-col">${passed}/${valRows.length}</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function ringSvg(pct, color) {
+      const r = 27, circ = 2 * Math.PI * r;
+      const offset = circ - (pct / 100) * circ;
+      return `<div class="ring"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="${r}" fill="none" stroke="var(--border)" stroke-width="6.5"></circle><circle cx="35" cy="35" r="${r}" fill="none" stroke="${color}" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle></svg><div class="ring-text">${pct}%</div></div>`;
+    }
+
+    async function refreshSummaryAndAll() {
+      const [sum, list] = await Promise.all([
+        fetch("/api/summary").then(r => r.json()),
+        fetch("/api/applications").then(r => r.json()),
+      ]);
+      allRecords = list.records || [];
+      const total = sum.total_records || 1;
+      const openC = sum.status_counts?.open || 0;
+      const pendC = sum.status_counts?.pending || 0;
+      const closedC = sum.status_counts?.closed || 0;
+      const apiC = sum.source_counts?.synthetic_api || 0;
+
+      const openPct = Math.round((openC / total) * 100);
+      const pendPct = Math.round((pendC / total) * 100);
+      const closedPct = Math.round((closedC / total) * 100);
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="card kpi" onclick="goView('list')">
+          <div><div class="kpi-label">Total Records (SQLite)</div><div class="kpi-value">${sum.total_records}</div><div class="kpi-sub">${apiC} created via POST API</div></div>
+          ${ringSvg(100, "var(--cobalt)")}
+        </div>
+        <div class="card kpi" onclick="document.getElementById('fStatus').value='open'; goView('list'); loadApplications();">
+          <div><div class="kpi-label">Open Applications</div><div class="kpi-value">${openC}</div><div class="kpi-sub">Active processing</div></div>
+          ${ringSvg(openPct, "var(--teal)")}
+        </div>
+        <div class="card kpi" onclick="document.getElementById('fStatus').value='pending'; goView('list'); loadApplications();">
+          <div><div class="kpi-label">Pending Review</div><div class="kpi-value">${pendC}</div><div class="kpi-sub">Intake queue</div></div>
+          ${ringSvg(pendPct, "var(--amber)")}
+        </div>
+      `;
+
+      document.getElementById("stackedBar").innerHTML = `
+        <div style="width:${openPct}%;background:var(--teal);"></div>
+        <div style="width:${pendPct}%;background:var(--amber);"></div>
+        <div style="width:${closedPct}%;background:var(--cobalt);"></div>
+      `;
+      document.getElementById("breakdownRows").innerHTML = [
+        { label: "open (Active)", val: openC, pct: openPct, cls: "open" },
+        { label: "pending (Intake)", val: pendC, pct: pendPct, cls: "pending" },
+        { label: "closed (Terminal)", val: closedC, pct: closedPct, cls: "closed" },
+        { label: "Source: supplied_csv", val: sum.source_counts?.supplied_csv || 0, pct: null, cls: "teal" },
+        { label: "Source: synthetic_api", val: apiC, pct: null, cls: "post" },
+      ].map(r => `<div class="row-line"><span>${r.label}</span><span class="pill ${r.cls}">${r.val}${r.pct !== null ? ` · ${r.pct}%` : ""}</span></div>`).join("");
+
+      const prevSel = document.getElementById("sRecord").value;
+      document.getElementById("sRecord").innerHTML = allRecords.map(r =>
+        `<option value="${r.application_id}">${r.application_id} (${r.status} · ${r.role}/${r.reviewer_role})</option>`
+      ).join("");
+      if (prevSel && allRecords.some(r => r.application_id === prevSel)) {
+        document.getElementById("sRecord").value = prevSel;
+      }
+      renderSidebar();
+    }
+
+    async function loadApplications() {
+      const p = new URLSearchParams();
+      const q = document.getElementById("fQuery").value.trim();
+      const s = document.getElementById("fStatus").value;
+      const r = document.getElementById("fRole").value;
+      const rv = document.getElementById("fReviewer").value;
+      if (q) p.set("q", q);
+      if (s) p.set("status", s);
+      if (r) p.set("role", r);
+      if (rv) p.set("reviewer_role", rv);
+      const url = "/api/applications" + (p.toString() ? `?${p.toString()}` : "");
+      const data = await fetch(url).then(res => res.json());
+      document.getElementById("listMeta").innerHTML = `Showing <strong>${data.count}</strong> of <strong>${data.total}</strong> records &middot; <code>${url}</code>`;
+      document.getElementById("listBody").innerHTML = (data.records || []).map(rec => `
+        <tr>
+          <td><code>${rec.application_id}</code></td>
+          <td>${rec.role}</td>
+          <td><span class="pill ${rec.status}">${rec.status}</span></td>
+          <td>${rec.submitted_date}</td>
+          <td>${rec.reviewer_role}</td>
+          <td><span class="pill ${rec.source === "synthetic_api" ? "teal" : ""}">${rec.source}</span></td>
+          <td><button class="ctrl-btn" style="height:28px;font-size:0.72rem;" onclick="goView('status', '${rec.application_id}')">Update</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function fillPreset(idx) {
+      const ex = presets[idx];
+      if (!ex) return;
+      document.getElementById("cId").value = ex.application_id;
+      document.getElementById("cRole").value = ex.role;
+      document.getElementById("cStatus").value = ex.status;
+      document.getElementById("cReviewer").value = ex.reviewer_role;
+      document.getElementById("cDate").value = ex.submitted_date;
+    }
+
+    async function submitCreate() {
+      const strict = document.getElementById("cStrictIso").checked;
+      const payload = {
+        application_id: document.getElementById("cId").value.trim(),
+        role: document.getElementById("cRole").value,
+        status: document.getElementById("cStatus").value,
+        reviewer_role: document.getElementById("cReviewer").value,
+        submitted_date: document.getElementById("cDate").value.trim(),
+      };
+      const resp = await fetch("/api/applications" + (strict ? "?strict_iso=true" : ""), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      const pill = document.getElementById("createHttpPill");
+      pill.textContent = `HTTP ${resp.status}`;
+      pill.className = "pill " + (resp.ok ? "open" : "err");
+      document.getElementById("createRespBox").textContent = JSON.stringify(data, null, 2);
+      if (resp.ok) {
+        await refreshSummaryAndAll();
+        await loadApplications();
+      }
+    }
+
+    async function loadDetailHistory() {
+      const id = document.getElementById("sRecord").value;
+      if (!id) return;
+      const resp = await fetch(`/api/applications/${encodeURIComponent(id)}/history`);
+      const data = await resp.json();
+      const hist = data.history || [];
+      document.getElementById("histCountPill").textContent = `${hist.length} event${hist.length === 1 ? "" : "s"}`;
+      document.getElementById("histBody").innerHTML = hist.map(h => `
+        <tr>
+          <td>${h.from_status ? `<span class="pill ${h.from_status}">${h.from_status}</span>` : "<em>&mdash;</em>"}</td>
+          <td><span class="pill ${h.to_status}">${h.to_status}</span></td>
+          <td><code>${h.acting_reviewer_role}</code></td>
+          <td><code>${h.code}</code></td>
+          <td class="sub-muted">${h.changed_at}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function submitStatus(targetStatus) {
+      const id = document.getElementById("sRecord").value;
+      if (!id) return;
+      const resp = await fetch(`/api/applications/${encodeURIComponent(id)}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: targetStatus, acting_reviewer_role: activeRole }),
+      });
+      const data = await resp.json();
+      const banner = document.getElementById("statusBanner");
+      banner.className = "banner " + (resp.ok ? "allow" : "deny");
+      banner.innerHTML = `<strong>HTTP ${resp.status} &mdash; ${data.code}</strong>: ${data.reason}`;
+      document.getElementById("statusRespBox").textContent = JSON.stringify(data, null, 2);
+      if (resp.ok) {
+        await refreshSummaryAndAll();
+        await loadApplications();
+      }
+      await loadDetailHistory();
+    }
+
+    async function loadValidation() {
+      const text = await fetch("/validation/validation-results.csv").then(r => r.ok ? r.text() : "").catch(() => "");
+      valRows = parseCSV(text);
+      const passed = valRows.filter(v => (v.pass_fail || "").toUpperCase() === "PASS").length;
+      document.getElementById("valPill").textContent = `${passed} / ${valRows.length} Passing`;
+      document.getElementById("valBody").innerHTML = valRows.map(v => {
+        const st = (v.pass_fail || "PENDING").toUpperCase();
+        return `<tr><td><code>${v.test_id}</code></td><td>${v.test_case}</td><td>${v.expected}</td><td>${v.observed}</td><td><code>${v.evidence}</code></td><td><span class="pill ${st === "PASS" ? "open" : st === "FAIL" ? "err" : "pending"}">${st}</span></td></tr>`;
+      }).join("");
+    }
+
+    async function init() {
+      const dark = localStorage.getItem("swynex-api-theme") === "dark";
+      document.body.classList.toggle("dark", dark);
+      document.getElementById("themeToggle").textContent = dark ? "Light Mode" : "Dark Mode";
+      document.getElementById("lensRoleSelect").onchange = (e) => setRole(e.target.value);
+
+      const exJson = await fetch("/data/synthetic-examples.json").then(r => r.json()).catch(() => ({ examples: [] }));
+      presets = exJson.examples || [];
+      await loadValidation();
+      await refreshSummaryAndAll();
+      await loadApplications();
+      await loadDetailHistory();
+      setRole("recruiter");
+    }
+
+    init();
+  </script>
+</body>
+</html>
