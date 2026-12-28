@@ -3,31 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SWYNEX · Application API</title>
+  <title>SWYNEX · Recruitment Portal (Simulated)</title>
   <style>
     :root {
       --bg: #f4f6fa;
       --surface: #ffffff;
       --surface-alt: #f7f9fc;
-      --border: #d9e1ec;
-      --border-strong: #bfcadd;
-      --text: #0f172a;
-      --text-soft: #334155;
-      --muted: #526075;
-      --accent-solid: #1d4ed8;
-      --accent-teal-solid: #dc2626;
-      --cobalt: #1d4ed8;
-      --cobalt-soft: rgba(29, 78, 216, 0.1);
-      --teal: #0369a1;
-      --teal-soft: rgba(3, 105, 161, 0.11);
-      --emerald: #15803d;
-      --emerald-soft: rgba(21, 128, 61, 0.11);
+      --border: #d8e0ec;
+      --border-strong: #bcc8da;
+      --text: #101828;
+      --text-soft: #344054;
+      --muted: #59677d;
+      --blue: #1d4ed8;
+      --blue-solid: #1d4ed8;
+      --blue-soft: rgba(29, 78, 216, 0.1);
+      --blue-border: rgba(29, 78, 216, 0.28);
+      --green: #15803d;
+      --green-soft: rgba(21, 128, 61, 0.1);
+      --green-border: rgba(21, 128, 61, 0.28);
       --amber: #b45309;
-      --amber-soft: rgba(234, 179, 8, 0.18);
-      --rose: #dc2626;
-      --rose-soft: rgba(220, 38, 38, 0.1);
-      --shadow: 0 3px 14px rgba(15, 23, 42, 0.055);
-      --radius: 16px;
+      --amber-soft: rgba(180, 83, 9, 0.1);
+      --amber-border: rgba(180, 83, 9, 0.28);
+      --red: #b91c1c;
+      --red-soft: rgba(185, 28, 28, 0.09);
+      --red-border: rgba(185, 28, 28, 0.28);
+      --shadow: 0 2px 10px rgba(16, 24, 40, 0.045);
+      --radius: 14px;
       --sp-1: 4px;
       --sp-2: 8px;
       --sp-3: 12px;
@@ -39,26 +40,27 @@
 
     body.dark {
       --bg: #0f172a;
-      --surface: #172136;
-      --surface-alt: #1e2b45;
-      --border: #2c3e5e;
-      --border-strong: #3e557d;
+      --surface: #172133;
+      --surface-alt: #1f2b40;
+      --border: #2e3d56;
+      --border-strong: #415370;
       --text: #f1f5f9;
       --text-soft: #cbd5e1;
       --muted: #94a3b8;
-      --accent-solid: #2563eb;
-      --accent-teal-solid: #dc2626;
-      --cobalt: #60a5fa;
-      --cobalt-soft: rgba(96, 165, 250, 0.16);
-      --teal: #3b9ae1;
-      --teal-soft: rgba(59, 154, 225, 0.16);
-      --emerald: #22a559;
-      --emerald-soft: rgba(34, 165, 89, 0.16);
-      --amber: #eab308;
-      --amber-soft: rgba(234, 179, 8, 0.16);
-      --rose: #ef4444;
-      --rose-soft: rgba(239, 68, 68, 0.16);
-      --shadow: 0 6px 22px rgba(2, 6, 23, 0.42);
+      --blue: #5c98f0;
+      --blue-solid: #2563eb;
+      --blue-soft: rgba(92, 152, 240, 0.16);
+      --blue-border: rgba(92, 152, 240, 0.34);
+      --green: #3ea866;
+      --green-soft: rgba(62, 168, 102, 0.16);
+      --green-border: rgba(62, 168, 102, 0.34);
+      --amber: #d9932f;
+      --amber-soft: rgba(217, 147, 47, 0.16);
+      --amber-border: rgba(217, 147, 47, 0.34);
+      --red: #e06262;
+      --red-soft: rgba(224, 98, 98, 0.16);
+      --red-border: rgba(224, 98, 98, 0.34);
+      --shadow: 0 6px 20px rgba(2, 6, 23, 0.38);
     }
 
     * { box-sizing: border-box; }
@@ -67,12 +69,13 @@
       font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.48;
       transition: background 0.2s ease, color 0.2s ease;
     }
 
     .shell { display: flex; min-height: 100vh; }
 
+    /* Collapsible Sidebar */
     .sidebar {
       width: 264px;
       flex-shrink: 0;
@@ -86,12 +89,12 @@
       overflow-y: auto;
       padding-bottom: var(--sp-5);
       z-index: 40;
-      transition: width 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: width 0.2s ease, transform 0.2s ease;
     }
     .sidebar.collapsed { width: 74px; }
     .sidebar.collapsed .hide-col { display: none; }
     .sidebar.collapsed .brand-bar { padding: 0; justify-content: center; }
-    .sidebar.collapsed .nav-group { padding: var(--sp-3) var(--sp-3) var(--sp-1); }
+    .sidebar.collapsed .nav-group { padding: var(--sp-3); }
     .sidebar.collapsed .nav-btn { justify-content: center; padding: 10px 0; }
 
     .brand-bar {
@@ -107,7 +110,7 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: var(--accent-solid);
+      background: var(--blue-solid);
       color: #fff;
       font-weight: 800;
       font-size: 0.85rem;
@@ -116,12 +119,12 @@
       flex-shrink: 0;
     }
     .brand-title { font-weight: 800; font-size: 0.96rem; letter-spacing: -0.02em; }
-    .brand-sub { font-size: 0.69rem; color: var(--muted); }
+    .brand-sub { font-size: 0.7rem; color: var(--muted); }
 
     .lens-card {
       margin: var(--sp-4) var(--sp-4) var(--sp-2);
       padding: 14px;
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
     }
@@ -129,19 +132,21 @@
     .avatar {
       width: 36px;
       height: 36px;
-      border-radius: 11px;
-      background: var(--accent-teal-solid);
+      border-radius: 10px;
+      background: var(--green);
       color: #fff;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
+    .avatar.readonly { background: var(--red); }
+
     .select, .input {
       width: 100%;
       padding: 9px var(--sp-3);
-      border-radius: 10px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text);
@@ -149,8 +154,9 @@
       font-family: inherit;
       outline: none;
     }
-    .lens-card .select { background: var(--surface); margin-top: var(--sp-3); font-weight: 600; font-size: 0.78rem; padding: var(--sp-2) var(--sp-3); }
-    .select:focus, .input:focus { border-color: var(--cobalt); }
+    .lens-card .select { background: var(--surface); margin-top: var(--sp-3); font-weight: 600; font-size: 0.78rem; padding: 8px var(--sp-3); }
+    .select:focus, .input:focus { border-color: var(--blue); }
+
     .scope-chip {
       margin-top: var(--sp-2);
       display: flex;
@@ -160,20 +166,13 @@
       border-radius: 8px;
       font-size: 0.71rem;
       font-weight: 700;
-      background: var(--teal-soft);
-      color: var(--teal);
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--green-border);
     }
-    .scope-chip.readonly { background: var(--rose-soft); color: var(--rose); }
+    .scope-chip.readonly { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
 
-    .nav-group { padding: var(--sp-3) var(--sp-4) var(--sp-1); }
-    .nav-heading {
-      font-size: 0.66rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 0 10px var(--sp-2);
-    }
+    .nav-group { padding: var(--sp-3) var(--sp-4) 0; }
     .nav-btn {
       width: 100%;
       display: flex;
@@ -185,34 +184,24 @@
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
-      color: var(--muted);
+      color: var(--text-soft);
       font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
-      transition: all 0.14s ease;
+      transition: background 0.14s ease, color 0.14s ease;
     }
     .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
     .nav-btn.active {
-      background: var(--cobalt-soft);
-      color: var(--cobalt);
-      border-color: rgba(31, 94, 168, 0.28);
-      box-shadow: inset 3px 0 0 var(--cobalt);
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: var(--blue-border);
+      box-shadow: inset 3px 0 0 var(--blue-solid);
     }
     .nav-btn-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .nav-ico { width: 16px; height: 16px; flex-shrink: 0; }
-    .nav-count {
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .nav-count.teal { background: var(--teal-soft); color: var(--teal); border-color: rgba(15, 130, 124, 0.28); }
-    .nav-count.rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(196, 60, 80, 0.3); }
 
+    /* Main Column */
     .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
       height: 64px;
@@ -231,7 +220,7 @@
     .hamburger {
       width: 36px;
       height: 36px;
-      border-radius: 10px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text);
@@ -239,7 +228,7 @@
       place-items: center;
       cursor: pointer;
     }
-    .hamburger:hover { border-color: var(--cobalt); color: var(--cobalt); }
+    .hamburger:hover { border-color: var(--blue); color: var(--blue); }
     .page-heading { margin: 0; font-size: 1.04rem; font-weight: 800; letter-spacing: -0.015em; white-space: nowrap; }
     .crumb {
       display: inline-flex;
@@ -253,7 +242,7 @@
       color: var(--muted);
       white-space: nowrap;
     }
-    .crumb button { border: none; background: transparent; color: var(--cobalt); font-weight: 700; font-size: 0.73rem; cursor: pointer; padding: 0 0 0 4px; }
+    .crumb button { border: none; background: transparent; color: var(--blue); font-weight: 700; font-size: 0.73rem; cursor: pointer; padding: 0 0 0 4px; }
     @media (max-width: 680px) { .crumb { display: none; } }
 
     .ctrl-btn, .primary-btn {
@@ -266,42 +255,17 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
     }
     .ctrl-btn { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); }
-    .ctrl-btn:hover { border-color: var(--cobalt); color: var(--cobalt); }
-    .ctrl-btn.active { background: var(--cobalt-soft); border-color: var(--cobalt); color: var(--cobalt); }
-    .primary-btn { border: none; background: var(--accent-solid); color: #fff; font-weight: 700; padding: 0 var(--sp-4); }
+    .ctrl-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .ctrl-btn.active { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue); }
+    .primary-btn { border: none; background: var(--blue-solid); color: #fff; font-weight: 700; padding: 0 var(--sp-4); }
     .primary-btn:hover { opacity: 0.92; }
 
-    .workspace { padding: var(--sp-6) var(--sp-6) var(--sp-8); max-width: 1360px; width: 100%; margin: 0 auto; }
+    .workspace { padding: var(--sp-6) var(--sp-6) var(--sp-8); max-width: 1320px; width: 100%; margin: 0 auto; }
     .panel-view { display: none; gap: var(--sp-5); }
     .panel-view.active { display: grid; }
-
-    .tabs {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      width: fit-content;
-    }
-    .tab-btn {
-      height: 34px;
-      padding: 0 14px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn:hover { color: var(--text); }
-    .tab-btn.active { background: var(--cobalt-soft); color: var(--cobalt); }
-    .api-pane { display: none; gap: var(--sp-5); }
-    .api-pane.active { display: grid; }
 
     .card {
       background: var(--surface);
@@ -312,7 +276,12 @@
     }
     .card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
     .card-title { margin: 0; font-size: 0.96rem; font-weight: 800; letter-spacing: -0.01em; }
-    .sub-muted { font-size: 0.79rem; color: var(--muted); }
+    .sub-muted { font-size: 0.8rem; color: var(--muted); }
+
+    /* Sub-tabs inside Application API */
+    .tab-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+    .sub-view { display: none; gap: var(--sp-5); }
+    .sub-view.active { display: grid; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); }
     .grid-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
@@ -320,15 +289,15 @@
 
     .kpi { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); }
     .kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-    .kpi-value { font-size: 1.85rem; font-weight: 800; margin-top: var(--sp-1); letter-spacing: -0.03em; }
+    .kpi-value { font-size: 1.9rem; font-weight: 800; margin-top: var(--sp-1); letter-spacing: -0.03em; }
     .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-    .ring { width: 70px; height: 70px; position: relative; flex-shrink: 0; }
-    .ring svg { width: 70px; height: 70px; transform: rotate(-90deg); }
+    .ring { width: 68px; height: 68px; position: relative; flex-shrink: 0; }
+    .ring svg { width: 68px; height: 68px; transform: rotate(-90deg); }
     .ring-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; }
 
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-4); }
     @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
-    .field-lbl { display: block; font-size: 0.69rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .field-lbl { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 
     .pill {
       display: inline-flex;
@@ -343,11 +312,10 @@
       text-transform: capitalize;
       white-space: nowrap;
     }
-    .pill.open, .pill.get { color: var(--emerald); background: var(--emerald-soft); border-color: rgba(25, 135, 84, 0.32); }
-    .pill.pending, .pill.patch { color: var(--amber); background: var(--amber-soft); border-color: rgba(201, 119, 14, 0.32); }
-    .pill.closed, .pill.post { color: var(--cobalt); background: var(--cobalt-soft); border-color: rgba(31, 94, 168, 0.3); }
-    .pill.err { color: var(--rose); background: var(--rose-soft); border-color: rgba(196, 60, 80, 0.3); }
-    .pill.teal { color: var(--teal); background: var(--teal-soft); border-color: rgba(15, 130, 124, 0.3); }
+    .pill.open, .pill.get, .pill.green { color: var(--green); background: var(--green-soft); border-color: var(--green-border); }
+    .pill.pending, .pill.patch, .pill.amber { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-border); }
+    .pill.closed, .pill.post, .pill.blue { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-border); }
+    .pill.err, .pill.red { color: var(--red); background: var(--red-soft); border-color: var(--red-border); }
 
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
@@ -360,25 +328,25 @@
       margin: 0;
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 11px;
       padding: var(--sp-4);
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
       font-size: 0.76rem;
       line-height: 1.55;
       overflow-x: auto;
-      max-height: 360px;
+      max-height: 320px;
       color: var(--text-soft);
     }
-    .banner { padding: var(--sp-3) var(--sp-4); border-radius: 11px; border: 1px solid var(--border); background: var(--surface-alt); font-size: 0.83rem; margin-bottom: var(--sp-4); }
-    .banner.allow { border-color: rgba(25, 135, 84, 0.42); background: var(--emerald-soft); }
-    .banner.deny { border-color: rgba(196, 60, 80, 0.42); background: var(--rose-soft); }
+    .banner { padding: var(--sp-3) var(--sp-4); border-radius: 10px; border: 1px solid var(--border); background: var(--surface-alt); font-size: 0.83rem; margin-bottom: var(--sp-4); }
+    .banner.allow { border-color: var(--green-border); background: var(--green-soft); color: var(--text); }
+    .banner.deny { border-color: var(--red-border); background: var(--red-soft); color: var(--text); }
 
     .row-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 0.83rem; }
     .row-line:last-child { border-bottom: none; padding-bottom: 0; }
-    .stacked { height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: var(--surface-alt); margin: var(--sp-2) 0 var(--sp-4); }
+    .stacked { height: 11px; border-radius: 999px; overflow: hidden; display: flex; background: var(--surface-alt); margin: var(--sp-2) 0 var(--sp-4); }
     code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.82em; background: var(--surface-alt); border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; }
 
-    .backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.42); z-index: 35; display: none; }
+    .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.44); z-index: 35; display: none; }
     .backdrop.show { display: block; }
     @media (max-width: 860px) {
       .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
@@ -410,7 +378,7 @@
           <div class="avatar" id="lensAvatar">RC</div>
           <div style="min-width:0;">
             <div style="font-size:0.84rem; font-weight:800;" id="lensName">Recruiter</div>
-            <div style="font-size:0.71rem; color:var(--muted);" id="lensDesc">Active Reviewer Role</div>
+            <div style="font-size:0.71rem; color:var(--muted);" id="lensDesc">Can update status</div>
           </div>
         </div>
         <select class="select" id="lensRoleSelect" aria-label="Acting Reviewer Role">
@@ -418,7 +386,7 @@
           <option value="viewer">Acting Role: Viewer (Read-Only)</option>
         </select>
         <div class="scope-chip" id="scopeChip">
-          <span id="scopeLabel">Can Update Status</span>
+          <span id="scopeLabel">Update Permitted</span>
           <span>RBAC</span>
         </div>
       </div>
@@ -447,19 +415,24 @@
       <div class="workspace">
         <!-- 1. BUILD APPLICATION API -->
         <section id="view-api" class="panel-view active">
-          <div class="tabs" role="tablist">
-            <button class="tab-btn active" id="tab-list" onclick="setApiTab('list')">List (GET)</button>
-            <button class="tab-btn" id="tab-create" onclick="setApiTab('create')">Create (POST)</button>
-            <button class="tab-btn" id="tab-status" onclick="setApiTab('status')">Status (PATCH)</button>
+          <div class="card" style="padding: var(--sp-4) var(--sp-6);">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-3);">
+              <div class="tab-bar">
+                <button class="ctrl-btn active" id="tab-list" onclick="switchApiTab('list')">List (GET)</button>
+                <button class="ctrl-btn" id="tab-create" onclick="switchApiTab('create')">Create (POST)</button>
+                <button class="ctrl-btn" id="tab-status" onclick="switchApiTab('status')">Status (PATCH)</button>
+              </div>
+              <a class="ctrl-btn" href="/api/openapi.json" target="_blank" style="text-decoration:none;">OpenAPI Spec</a>
+            </div>
           </div>
 
-          <!-- LIST PANE -->
-          <div class="api-pane active" id="pane-list">
+          <!-- LIST -->
+          <div id="sub-list" class="sub-view active">
             <div class="card">
               <div class="card-top">
                 <div>
                   <h2 class="card-title">List Applications (<code>GET /api/applications</code>)</h2>
-                  <div class="sub-muted" id="listMeta">Loading records from SQLite...</div>
+                  <div class="sub-muted" id="listMeta">Loading SQLite records...</div>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
                   <input class="input" id="fQuery" type="text" placeholder="Search ID..." style="width:140px;" oninput="loadApplications()" />
@@ -491,30 +464,28 @@
             </div>
           </div>
 
-          <!-- CREATE PANE -->
-          <div class="api-pane" id="pane-create">
+          <!-- CREATE -->
+          <div id="sub-create" class="sub-view">
             <div class="grid-two">
               <div class="card">
                 <div class="card-top">
                   <div>
                     <h2 class="card-title">Create Synthetic Record (<code>POST /api/applications</code>)</h2>
-                    <div class="sub-muted">Writes to SQLite without touching <code>input/practice-data.csv</code></div>
+                    <div class="sub-muted">Persists to SQLite without modifying <code>input/practice-data.csv</code></div>
                   </div>
                 </div>
-
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:var(--sp-4);">
                   <button class="ctrl-btn" onclick="fillPreset(0)">APPLICATION-9001</button>
                   <button class="ctrl-btn" onclick="fillPreset(1)">APPLICATION-9002</button>
                   <button class="ctrl-btn" onclick="fillPreset(2)">APPLICATION-9003</button>
                 </div>
-
                 <div class="form-grid">
                   <div>
                     <label class="field-lbl" for="cId">application_id</label>
                     <input class="input" id="cId" value="APPLICATION-9001" />
                   </div>
                   <div>
-                    <label class="field-lbl" for="cRole">role (application)</label>
+                    <label class="field-lbl" for="cRole">role</label>
                     <select class="select" id="cRole">
                       <option value="requester">requester</option>
                       <option value="owner">owner</option>
@@ -551,16 +522,16 @@
 
               <div class="card">
                 <div class="card-top">
-                  <h2 class="card-title">Response Inspector</h2>
+                  <h2 class="card-title">API Response</h2>
                   <span class="pill" id="createHttpPill">Waiting</span>
                 </div>
-                <pre class="json-box" id="createRespBox">Submit a synthetic record to view the live HTTP response.</pre>
+                <pre class="json-box" id="createRespBox">Submit a synthetic record to inspect the live HTTP response.</pre>
               </div>
             </div>
           </div>
 
-          <!-- STATUS PANE -->
-          <div class="api-pane" id="pane-status">
+          <!-- STATUS -->
+          <div id="sub-status" class="sub-view">
             <div class="grid-two">
               <div class="card">
                 <div class="card-top">
@@ -569,7 +540,6 @@
                     <div class="sub-muted">Enforces <code>viewer</code> read-only (<code>403</code>) &amp; terminal <code>closed</code> (<code>409</code>)</div>
                   </div>
                 </div>
-
                 <div class="form-grid">
                   <div>
                     <label class="field-lbl" for="sRecord">Application Record</label>
@@ -583,22 +553,19 @@
                     </select>
                   </div>
                 </div>
-
-                <div id="statusBanner" class="banner">Choose a record and click a target state to execute <code>PATCH /api/applications/{id}/status</code>.</div>
-
+                <div id="statusBanner" class="banner">Select a record and click a target state to run the status endpoint.</div>
                 <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:var(--sp-4);">
                   <button class="ctrl-btn" onclick="submitStatus('pending')">Set &rarr; pending</button>
                   <button class="ctrl-btn" onclick="submitStatus('open')">Set &rarr; open</button>
                   <button class="ctrl-btn" onclick="submitStatus('closed')">Set &rarr; closed</button>
                 </div>
-
-                <pre class="json-box" id="statusRespBox">Status API JSON response will appear here.</pre>
+                <pre class="json-box" id="statusRespBox">Status response JSON will appear here.</pre>
               </div>
 
               <div class="card">
                 <div class="card-top">
-                  <h2 class="card-title">SQLite Audit History</h2>
-                  <span class="pill teal" id="histCountPill">0 events</span>
+                  <h2 class="card-title">Audit History</h2>
+                  <span class="pill blue" id="histCountPill">0 events</span>
                 </div>
                 <div class="table-wrap">
                   <table>
@@ -617,52 +584,52 @@
             <div class="card">
               <div class="card-top">
                 <h2 class="card-title">1. Core Schema &amp; Status Values</h2>
-                <span class="pill teal">Supplied Fact</span>
+                <span class="pill green">Supplied Fact</span>
               </div>
               <div class="sub-muted">24 unique records with 5 fields (<code>application_id</code>, <code>role</code>, <code>status</code>, <code>submitted_date</code>, <code>reviewer_role</code>). Only 3 statuses exist: <code>pending</code> (10), <code>open</code> (9), and <code>closed</code> (5).</div>
             </div>
             <div class="card">
               <div class="card-top">
                 <h2 class="card-title">2. Role Separation</h2>
-                <span class="pill teal">Supplied Fact</span>
+                <span class="pill green">Supplied Fact</span>
               </div>
               <div class="sub-muted">Application <code>role</code> (<code>owner</code>, <code>agent</code>, <code>requester</code>) is strictly separate from <code>reviewer_role</code> (<code>recruiter</code>, <code>viewer</code>) and never confused with mutation authority.</div>
             </div>
             <div class="card">
               <div class="card-top">
                 <h2 class="card-title">3. Placeholder Dates Preserved</h2>
-                <span class="pill teal">Supplied Fact</span>
+                <span class="pill green">Supplied Fact</span>
               </div>
               <div class="sub-muted"><code>data-dictionary.csv</code> lists <code>ISO date/time</code>, while supplied rows store <code>Submitted Date 1</code>&ndash;<code>5</code>. Values are preserved verbatim and flagged <code>PLACEHOLDER_SYNTHETIC</code> (strict rejection via <code>?strict_iso=true</code>).</div>
             </div>
             <div class="card">
               <div class="card-top">
                 <h2 class="card-title">4. Transition Rules &amp; RBAC</h2>
-                <span class="pill closed">Proposed Decision</span>
+                <span class="pill blue">Proposed Decision</span>
               </div>
               <div class="sub-muted">Permitted: <code>pending &rarr; open</code>, <code>pending &rarr; closed</code>, <code>open &rarr; closed</code> by <code>recruiter</code>. Blocked: <code>viewer</code> mutations (<code>403</code>), <code>closed &rarr; any</code> (<code>409</code>), and <code>open &rarr; pending</code> (<code>409</code>).</div>
             </div>
             <div class="card">
               <div class="card-top">
-                <h2 class="card-title">5. Zero-Dependency API &amp; SQLite</h2>
-                <span class="pill closed">Proposed Decision</span>
+                <h2 class="card-title">5. Zero-Dependency REST + SQLite</h2>
+                <span class="pill blue">Proposed Decision</span>
               </div>
-              <div class="sub-muted">Built with Python standard library (<code>ThreadingHTTPServer</code> + <code>sqlite3</code>) for zero-setup reproducibility. Original CSV is seeded idempotently and never modified.</div>
+              <div class="sub-muted">Built with Python stdlib (<code>ThreadingHTTPServer</code> + <code>sqlite3</code>) for reliable local reproducibility with zero package installs. Original CSV is seeded idempotently and never overwritten.</div>
             </div>
             <div class="card">
               <div class="card-top">
                 <h2 class="card-title">6. Synthetic Demo Records</h2>
-                <span class="pill closed">Proposed Decision</span>
+                <span class="pill blue">Proposed Decision</span>
               </div>
-              <div class="sub-muted">Create/update demos use clearly labeled fictional records (<code>APPLICATION-9001</code>&ndash;<code>9003</code>) in <code>data/synthetic-examples.json</code>, tagged <code>source="synthetic_api"</code> in SQLite.</div>
+              <div class="sub-muted">Create/status demo payloads (<code>APPLICATION-9001</code>&ndash;<code>9003</code>) live separately in <code>data/synthetic-examples.json</code> and are tagged <code>source="synthetic_api"</code> in SQLite.</div>
             </div>
           </div>
 
           <div class="card">
             <div class="card-top"><h2 class="card-title">Limitations</h2></div>
-            <div class="row-line"><span><strong>Simulated authentication</strong></span><span class="sub-muted">No user accounts exist in supplied data; <code>acting_reviewer_role</code> is sent explicitly in request JSON to demonstrate server-side RBAC.</span></div>
-            <div class="row-line"><span><strong>Non-ISO placeholder dates</strong></span><span class="sub-muted">Chronological date-range filtering is not performed on <code>Submitted Date 1</code>&ndash;<code>5</code>.</span></div>
-            <div class="row-line"><span><strong>Local sandbox scope</strong></span><span class="sub-muted">Runs locally on <code>127.0.0.1</code>; no delete endpoint is exposed to preserve audit history.</span></div>
+            <div class="row-line"><span><strong>Simulated authentication</strong></span><span class="sub-muted">No accounts exist in supplied data; <code>acting_reviewer_role</code> is sent in request JSON to demonstrate server-side RBAC.</span></div>
+            <div class="row-line"><span><strong>Placeholder date strings</strong></span><span class="sub-muted">Chronological date-range filtering is not performed on <code>Submitted Date 1</code>&ndash;<code>5</code>.</span></div>
+            <div class="row-line"><span><strong>Local sandbox only</strong></span><span class="sub-muted">Permissive CORS for <code>127.0.0.1</code> testing; no delete endpoint is exposed to preserve auditability.</span></div>
           </div>
         </section>
 
@@ -671,21 +638,20 @@
           <div class="grid-two">
             <div class="card">
               <div class="card-top">
-                <h2 class="card-title">Unmodified Supplied Inputs</h2>
-                <span class="pill open">input/</span>
+                <h2 class="card-title">Unmodified Supplied Files</h2>
+                <span class="pill green">input/</span>
               </div>
-              <div class="row-line"><code>input/practice-data.csv</code><span class="sub-muted">24 fictional records, 5 fields</span></div>
+              <div class="row-line"><code>input/practice-data.csv</code><span class="sub-muted">24 records, 5 fields</span></div>
               <div class="row-line"><code>input/mock-input.json</code><span class="sub-muted">24 matching JSON objects</span></div>
               <div class="row-line"><code>input/data-dictionary.csv</code><span class="sub-muted">Field definitions &amp; units</span></div>
               <div class="row-line"><code>input/validation-template.csv</code><span class="sub-muted">Baseline cases T01&ndash;T03</span></div>
             </div>
-
             <div class="card">
               <div class="card-top">
-                <h2 class="card-title">Labeled Synthetic Fixtures</h2>
-                <span class="pill teal">data/</span>
+                <h2 class="card-title">Synthetic Demo Fixtures</h2>
+                <span class="pill blue">data/</span>
               </div>
-              <div class="sub-muted" style="margin-bottom:var(--sp-3);">Stored separately in <code>data/synthetic-examples.json</code>:</div>
+              <div class="sub-muted" style="margin-bottom:var(--sp-3);">Kept separate from supplied inputs in <code>data/synthetic-examples.json</code>:</div>
               <div id="syntheticExamplesList"></div>
             </div>
           </div>
@@ -693,7 +659,7 @@
           <div class="card">
             <div class="card-top">
               <h2 class="card-title">Supplied Data Dictionary</h2>
-              <span class="pill closed">input/data-dictionary.csv</span>
+              <span class="pill blue">input/data-dictionary.csv</span>
             </div>
             <div class="table-wrap">
               <table>
@@ -709,7 +675,10 @@
           <div class="kpi-grid" id="kpiGrid"></div>
 
           <div class="card">
-            <div class="card-top"><h2 class="card-title">Live Status &amp; Source Breakdown</h2></div>
+            <div class="card-top">
+              <h2 class="card-title">Working Output Summary (Live SQLite)</h2>
+              <span class="pill blue" id="sourceSummaryPill">0 records</span>
+            </div>
             <div class="stacked" id="stackedBar"></div>
             <div id="breakdownRows"></div>
           </div>
@@ -717,10 +686,10 @@
           <div class="card">
             <div class="card-top">
               <div>
-                <h2 class="card-title">Evidence of Validation</h2>
+                <h2 class="card-title">Validation Evidence</h2>
                 <div class="sub-muted">Loaded from <code>validation/validation-results.csv</code></div>
               </div>
-              <span class="pill open" id="valPill">0 / 0 Passing</span>
+              <span class="pill green" id="valPill">0 / 0 Passing</span>
             </div>
             <div class="table-wrap">
               <table>
@@ -733,10 +702,10 @@
           <div class="card">
             <div class="card-top">
               <div>
-                <h2 class="card-title">Working Output Transcript</h2>
+                <h2 class="card-title">API Output Transcript</h2>
                 <div class="sub-muted">Loaded from <code>output/api-responses-sample.json</code></div>
               </div>
-              <span class="pill teal" id="sampleCountPill">0 calls</span>
+              <span class="pill blue" id="sampleCountPill">0 calls</span>
             </div>
             <div id="sampleTranscriptBox" style="display:grid; gap:var(--sp-3);"></div>
           </div>
@@ -750,7 +719,7 @@
       api: "Application API",
       assumptions: "Assumptions & Decisions",
       inputs: "Supplied Inputs",
-      result: "Demonstrate Result",
+      result: "Result & Validation",
     };
 
     let allRecords = [];
@@ -805,29 +774,30 @@
       document.getElementById("themeToggle").textContent = dark ? "Light Mode" : "Dark Mode";
     }
 
-    function setApiTab(tab, selectedId = "") {
-      ["list", "create", "status"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
-        document.getElementById("pane-" + t).classList.toggle("active", t === tab);
-      });
-      if (tab === "status" && selectedId) {
-        document.getElementById("sRecord").value = selectedId;
-        loadDetailHistory();
-      }
-    }
-
     function setRole(role) {
       activeRole = role;
       document.getElementById("lensRoleSelect").value = role;
       document.getElementById("sActor").value = role;
       const isRo = role === "viewer";
-      document.getElementById("lensAvatar").textContent = isRo ? "VW" : "RC";
+      const av = document.getElementById("lensAvatar");
+      av.textContent = isRo ? "VW" : "RC";
+      av.className = "avatar" + (isRo ? " readonly" : "");
       document.getElementById("lensName").textContent = isRo ? "Viewer" : "Recruiter";
-      document.getElementById("lensDesc").textContent = isRo ? "Read-Only Observer" : "Active Reviewer Role";
-      document.getElementById("scopeLabel").textContent = isRo ? "Read-Only (403)" : "Can Update Status";
+      document.getElementById("lensDesc").textContent = isRo ? "Read-only observer" : "Can update status";
+      document.getElementById("scopeLabel").textContent = isRo ? "Read-Only (403)" : "Update Permitted";
       document.getElementById("scopeChip").className = "scope-chip" + (isRo ? " readonly" : "");
-      renderSidebar();
       renderCrumb();
+    }
+
+    function switchApiTab(tab, selectedId = "") {
+      ["list", "create", "status"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+        document.getElementById("sub-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "status" && selectedId) {
+        document.getElementById("sRecord").value = selectedId;
+        loadDetailHistory();
+      }
     }
 
     function goView(view) {
@@ -872,34 +842,28 @@
     }
 
     function renderSidebar() {
-      const passed = valRows.filter(v => (v.pass_fail || "").toUpperCase() === "PASS").length;
       document.getElementById("sidebarNav").innerHTML = `
         <div class="nav-group">
-          <div class="nav-heading hide-col">Project Scope</div>
           <button class="nav-btn ${activeView === "api" ? "active" : ""}" onclick="goView('api')">
-            <span class="nav-btn-left">${ico('<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/>')}<span class="hide-col">Application API</span></span>
-            <span class="nav-count ${activeRole === "viewer" ? "rose" : "teal"} hide-col">${allRecords.length}</span>
+            <span class="nav-btn-left">${ico('<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>')}<span class="hide-col">Application API</span></span>
           </button>
           <button class="nav-btn ${activeView === "assumptions" ? "active" : ""}" onclick="goView('assumptions')">
             <span class="nav-btn-left">${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>')}<span class="hide-col">Assumptions &amp; Decisions</span></span>
-            <span class="nav-count hide-col">6</span>
           </button>
           <button class="nav-btn ${activeView === "inputs" ? "active" : ""}" onclick="goView('inputs')">
             <span class="nav-btn-left">${ico('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>')}<span class="hide-col">Supplied Inputs</span></span>
-            <span class="nav-count hide-col">4</span>
           </button>
           <button class="nav-btn ${activeView === "result" ? "active" : ""}" onclick="goView('result')">
-            <span class="nav-btn-left">${ico('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}<span class="hide-col">Demonstrate Result</span></span>
-            <span class="nav-count teal hide-col">${passed}/${valRows.length}</span>
+            <span class="nav-btn-left">${ico('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}<span class="hide-col">Result &amp; Validation</span></span>
           </button>
         </div>
       `;
     }
 
     function ringSvg(pct, color) {
-      const r = 27, circ = 2 * Math.PI * r;
+      const r = 26, circ = 2 * Math.PI * r;
       const offset = circ - (pct / 100) * circ;
-      return `<div class="ring"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="${r}" fill="none" stroke="var(--border)" stroke-width="6.5"></circle><circle cx="35" cy="35" r="${r}" fill="none" stroke="${color}" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle></svg><div class="ring-text">${pct}%</div></div>`;
+      return `<div class="ring"><svg viewBox="0 0 68 68"><circle cx="34" cy="34" r="${r}" fill="none" stroke="var(--border)" stroke-width="6.5"></circle><circle cx="34" cy="34" r="${r}" fill="none" stroke="${color}" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle></svg><div class="ring-text">${pct}%</div></div>`;
     }
 
     async function refreshSummaryAndAll() {
@@ -913,19 +877,18 @@
       const pendC = sum.status_counts?.pending || 0;
       const closedC = sum.status_counts?.closed || 0;
       const apiC = sum.source_counts?.synthetic_api || 0;
-
       const openPct = Math.round((openC / total) * 100);
       const pendPct = Math.round((pendC / total) * 100);
       const closedPct = Math.round((closedC / total) * 100);
 
       document.getElementById("kpiGrid").innerHTML = `
         <div class="card kpi">
-          <div><div class="kpi-label">Total Records (SQLite)</div><div class="kpi-value">${sum.total_records}</div><div class="kpi-sub">${apiC} created via POST API</div></div>
-          ${ringSvg(100, "var(--cobalt)")}
+          <div><div class="kpi-label">Total Records</div><div class="kpi-value">${sum.total_records}</div><div class="kpi-sub">${apiC} created via API</div></div>
+          ${ringSvg(100, "var(--blue)")}
         </div>
         <div class="card kpi">
           <div><div class="kpi-label">Open Applications</div><div class="kpi-value">${openC}</div><div class="kpi-sub">Active processing</div></div>
-          ${ringSvg(openPct, "var(--teal)")}
+          ${ringSvg(openPct, "var(--green)")}
         </div>
         <div class="card kpi">
           <div><div class="kpi-label">Pending Review</div><div class="kpi-value">${pendC}</div><div class="kpi-sub">Intake queue</div></div>
@@ -933,18 +896,19 @@
         </div>
       `;
 
+      document.getElementById("sourceSummaryPill").textContent = `${sum.total_records} records`;
       document.getElementById("stackedBar").innerHTML = `
-        <div style="width:${openPct}%;background:var(--teal);"></div>
+        <div style="width:${openPct}%;background:var(--green);"></div>
         <div style="width:${pendPct}%;background:var(--amber);"></div>
-        <div style="width:${closedPct}%;background:var(--cobalt);"></div>
+        <div style="width:${closedPct}%;background:var(--blue);"></div>
       `;
       document.getElementById("breakdownRows").innerHTML = [
-        { label: "open (Active)", val: openC, pct: openPct, cls: "open" },
-        { label: "pending (Intake)", val: pendC, pct: pendPct, cls: "pending" },
-        { label: "closed (Terminal)", val: closedC, pct: closedPct, cls: "closed" },
-        { label: "Source: supplied_csv", val: sum.source_counts?.supplied_csv || 0, pct: null, cls: "teal" },
-        { label: "Source: synthetic_api", val: apiC, pct: null, cls: "post" },
-      ].map(r => `<div class="row-line"><span>${r.label}</span><span class="pill ${r.cls}">${r.val}${r.pct !== null ? ` · ${r.pct}%` : ""}</span></div>`).join("");
+        { label: "open (Active)", val: `${openC} (${openPct}%)`, cls: "green" },
+        { label: "pending (Intake)", val: `${pendC} (${pendPct}%)`, cls: "amber" },
+        { label: "closed (Terminal)", val: `${closedC} (${closedPct}%)`, cls: "blue" },
+        { label: "Source: supplied_csv", val: `${sum.source_counts?.supplied_csv || 0}`, cls: "green" },
+        { label: "Source: synthetic_api", val: `${apiC}`, cls: "blue" },
+      ].map(r => `<div class="row-line"><span>${r.label}</span><span class="pill ${r.cls}">${r.val}</span></div>`).join("");
 
       const prevSel = document.getElementById("sRecord").value;
       document.getElementById("sRecord").innerHTML = allRecords.map(r =>
@@ -953,7 +917,6 @@
       if (prevSel && allRecords.some(r => r.application_id === prevSel)) {
         document.getElementById("sRecord").value = prevSel;
       }
-      renderSidebar();
     }
 
     async function loadApplications() {
@@ -976,8 +939,8 @@
           <td><span class="pill ${rec.status}">${rec.status}</span></td>
           <td>${rec.submitted_date}</td>
           <td>${rec.reviewer_role}</td>
-          <td><span class="pill ${rec.source === "synthetic_api" ? "teal" : ""}">${rec.source}</span></td>
-          <td><button class="ctrl-btn" style="height:28px;font-size:0.72rem;" onclick="setApiTab('status', '${rec.application_id}')">Update</button></td>
+          <td><span class="pill ${rec.source === "synthetic_api" ? "blue" : "green"}">${rec.source}</span></td>
+          <td><button class="ctrl-btn" style="height:28px;font-size:0.72rem;" onclick="switchApiTab('status', '${rec.application_id}')">Update</button></td>
         </tr>
       `).join("");
     }
@@ -1009,7 +972,7 @@
       const data = await resp.json();
       const pill = document.getElementById("createHttpPill");
       pill.textContent = `HTTP ${resp.status}`;
-      pill.className = "pill " + (resp.ok ? "open" : "err");
+      pill.className = "pill " + (resp.ok ? "green" : "red");
       document.getElementById("createRespBox").textContent = JSON.stringify(data, null, 2);
       if (resp.ok) {
         await refreshSummaryAndAll();
@@ -1020,8 +983,7 @@
     async function loadDetailHistory() {
       const id = document.getElementById("sRecord").value;
       if (!id) return;
-      const resp = await fetch(`/api/applications/${encodeURIComponent(id)}/history`);
-      const data = await resp.json();
+      const data = await fetch(`/api/applications/${encodeURIComponent(id)}/history`).then(r => r.json());
       const hist = data.history || [];
       document.getElementById("histCountPill").textContent = `${hist.length} event${hist.length === 1 ? "" : "s"}`;
       document.getElementById("histBody").innerHTML = hist.map(h => `
@@ -1055,19 +1017,21 @@
       await loadDetailHistory();
     }
 
-    async function loadInputsAndValidation() {
-      const [valText, dictText, sampleJson] = await Promise.all([
+    async function loadStaticData() {
+      const [valText, dictText, sampleJson, exJson] = await Promise.all([
         fetch("/validation/validation-results.csv").then(r => r.ok ? r.text() : "").catch(() => ""),
         fetch("/input/data-dictionary.csv").then(r => r.ok ? r.text() : "").catch(() => ""),
         fetch("/output/api-responses-sample.json").then(r => r.ok ? r.json() : { samples: [] }).catch(() => ({ samples: [] })),
+        fetch("/data/synthetic-examples.json").then(r => r.ok ? r.json() : { examples: [] }).catch(() => ({ examples: [] })),
       ]);
 
+      presets = exJson.examples || [];
       valRows = parseCSV(valText);
       const passed = valRows.filter(v => (v.pass_fail || "").toUpperCase() === "PASS").length;
       document.getElementById("valPill").textContent = `${passed} / ${valRows.length} Passing`;
       document.getElementById("valBody").innerHTML = valRows.map(v => {
         const st = (v.pass_fail || "PENDING").toUpperCase();
-        return `<tr><td><code>${v.test_id}</code></td><td>${v.test_case}</td><td>${v.expected}</td><td>${v.observed}</td><td><code>${v.evidence}</code></td><td><span class="pill ${st === "PASS" ? "open" : st === "FAIL" ? "err" : "pending"}">${st}</span></td></tr>`;
+        return `<tr><td><code>${v.test_id}</code></td><td>${v.test_case}</td><td>${v.expected}</td><td>${v.observed}</td><td><code>${v.evidence}</code></td><td><span class="pill ${st === "PASS" ? "green" : st === "FAIL" ? "red" : "amber"}">${st}</span></td></tr>`;
       }).join("");
 
       const dictRows = parseCSV(dictText);
@@ -1086,7 +1050,7 @@
         return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-alt);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
             <strong style="font-size:0.83rem;">${s.step} &middot; <code>${s.request}</code></strong>
-            <span class="pill ${ok ? "open" : "err"}">HTTP ${s.http_status}</span>
+            <span class="pill ${ok ? "green" : "red"}">HTTP ${s.http_status}</span>
           </div>
           <pre class="json-box" style="max-height:140px;background:var(--surface);">${JSON.stringify(s.response, null, 2)}</pre>
         </div>`;
@@ -1099,9 +1063,9 @@
       document.getElementById("themeToggle").textContent = dark ? "Light Mode" : "Dark Mode";
       document.getElementById("lensRoleSelect").onchange = (e) => setRole(e.target.value);
 
-      const exJson = await fetch("/data/synthetic-examples.json").then(r => r.json()).catch(() => ({ examples: [] }));
-      presets = exJson.examples || [];
-      await loadInputsAndValidation();
+      renderSidebar();
+      renderCrumb();
+      await loadStaticData();
       await refreshSummaryAndAll();
       await loadApplications();
       await loadDetailHistory();
