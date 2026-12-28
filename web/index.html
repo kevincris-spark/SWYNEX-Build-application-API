@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SWYNEX · Application API Explorer</title>
+  <title>SWYNEX · Application API</title>
   <style>
     :root {
       --bg: #f2f5f9;
@@ -74,7 +74,7 @@
     .shell { display: flex; min-height: 100vh; }
 
     .sidebar {
-      width: 260px;
+      width: 264px;
       flex-shrink: 0;
       background: var(--surface);
       border-right: 1px solid var(--border);
@@ -138,7 +138,7 @@
       place-items: center;
       flex-shrink: 0;
     }
-    .select, .input, textarea {
+    .select, .input {
       width: 100%;
       padding: 9px var(--sp-3);
       border-radius: 10px;
@@ -150,7 +150,7 @@
       outline: none;
     }
     .lens-card .select { background: var(--surface); margin-top: var(--sp-3); font-weight: 600; font-size: 0.78rem; padding: var(--sp-2) var(--sp-3); }
-    .select:focus, .input:focus, textarea:focus { border-color: var(--cobalt); }
+    .select:focus, .input:focus { border-color: var(--cobalt); }
     .scope-chip {
       margin-top: var(--sp-2);
       display: flex;
@@ -269,12 +269,39 @@
     }
     .ctrl-btn { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); }
     .ctrl-btn:hover { border-color: var(--cobalt); color: var(--cobalt); }
+    .ctrl-btn.active { background: var(--cobalt-soft); border-color: var(--cobalt); color: var(--cobalt); }
     .primary-btn { border: none; background: var(--accent-solid); color: #fff; font-weight: 700; padding: 0 var(--sp-4); }
     .primary-btn:hover { opacity: 0.92; }
 
-    .workspace { padding: var(--sp-6) var(--sp-6) var(--sp-8); max-width: 1380px; width: 100%; margin: 0 auto; }
+    .workspace { padding: var(--sp-6) var(--sp-6) var(--sp-8); max-width: 1360px; width: 100%; margin: 0 auto; }
     .panel-view { display: none; gap: var(--sp-5); }
     .panel-view.active { display: grid; }
+
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      width: fit-content;
+    }
+    .tab-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--cobalt-soft); color: var(--cobalt); }
+    .api-pane { display: none; gap: var(--sp-5); }
+    .api-pane.active { display: grid; }
 
     .card {
       background: var(--surface);
@@ -285,15 +312,13 @@
     }
     .card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
     .card-title { margin: 0; font-size: 0.96rem; font-weight: 800; letter-spacing: -0.01em; }
-    .sub-muted { font-size: 0.78rem; color: var(--muted); }
+    .sub-muted { font-size: 0.79rem; color: var(--muted); }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); }
     .grid-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
-    .grid-split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: var(--sp-5); }
-    @media (max-width: 980px) { .kpi-grid, .grid-two, .grid-split { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) { .kpi-grid, .grid-two { grid-template-columns: 1fr; } }
 
-    .kpi { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); cursor: pointer; }
-    .kpi:hover { border-color: var(--cobalt); }
+    .kpi { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); }
     .kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
     .kpi-value { font-size: 1.85rem; font-weight: 800; margin-top: var(--sp-1); letter-spacing: -0.03em; }
     .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
@@ -321,7 +346,7 @@
     .pill.open, .pill.get { color: var(--emerald); background: var(--emerald-soft); border-color: rgba(25, 135, 84, 0.32); }
     .pill.pending, .pill.patch { color: var(--amber); background: var(--amber-soft); border-color: rgba(201, 119, 14, 0.32); }
     .pill.closed, .pill.post { color: var(--cobalt); background: var(--cobalt-soft); border-color: rgba(31, 94, 168, 0.3); }
-    .pill.lock, .pill.err { color: var(--rose); background: var(--rose-soft); border-color: rgba(196, 60, 80, 0.3); }
+    .pill.err { color: var(--rose); background: var(--rose-soft); border-color: rgba(196, 60, 80, 0.3); }
     .pill.teal { color: var(--teal); background: var(--teal-soft); border-color: rgba(15, 130, 124, 0.3); }
 
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
@@ -375,8 +400,8 @@
       <div class="brand-bar">
         <div class="brand-badge">SW</div>
         <div class="hide-col">
-          <div class="brand-title">SWYNEX API</div>
-          <div class="brand-sub">Application REST Explorer</div>
+          <div class="brand-title">SWYNEX</div>
+          <div class="brand-sub">Recruitment portal (simulated)</div>
         </div>
       </div>
 
@@ -411,210 +436,182 @@
               <line x1="4" y1="17" x2="20" y2="17"></line>
             </svg>
           </button>
-          <h1 class="page-heading" id="topHeading">Overview</h1>
+          <h1 class="page-heading" id="topHeading">Application API</h1>
           <div class="crumb" id="originCrumb"></div>
         </div>
         <div class="topbar-right">
           <button class="ctrl-btn" id="themeToggle" onclick="toggleTheme()">Dark Mode</button>
-          <a class="primary-btn" href="/api/openapi.json" target="_blank" style="text-decoration:none;">OpenAPI JSON</a>
         </div>
       </header>
 
       <div class="workspace">
-        <!-- OVERVIEW -->
-        <section id="view-overview" class="panel-view active">
-          <div class="kpi-grid" id="kpiGrid"></div>
+        <!-- 1. BUILD APPLICATION API -->
+        <section id="view-api" class="panel-view active">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" id="tab-list" onclick="setApiTab('list')">List (GET)</button>
+            <button class="tab-btn" id="tab-create" onclick="setApiTab('create')">Create (POST)</button>
+            <button class="tab-btn" id="tab-status" onclick="setApiTab('status')">Status (PATCH)</button>
+          </div>
 
-          <div class="grid-split">
+          <!-- LIST PANE -->
+          <div class="api-pane active" id="pane-list">
             <div class="card">
               <div class="card-top">
                 <div>
-                  <h2 class="card-title">REST API Endpoints</h2>
-                  <div class="sub-muted">Backed by SQLite (<code>data/applications.db</code>) seeded verbatim from <code>input/practice-data.csv</code></div>
+                  <h2 class="card-title">List Applications (<code>GET /api/applications</code>)</h2>
+                  <div class="sub-muted" id="listMeta">Loading records from SQLite...</div>
                 </div>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
-                  <tbody>
-                    <tr><td><span class="pill get">GET</span></td><td><code>/health</code></td><td>Health check &amp; total count</td></tr>
-                    <tr><td><span class="pill get">GET</span></td><td><code>/api/applications</code></td><td>List &amp; filter records</td></tr>
-                    <tr><td><span class="pill post">POST</span></td><td><code>/api/applications</code></td><td>Create synthetic record</td></tr>
-                    <tr><td><span class="pill get">GET</span></td><td><code>/api/applications/{id}</code></td><td>Get record &amp; history</td></tr>
-                    <tr><td><span class="pill patch">PATCH</span></td><td><code>/api/applications/{id}/status</code></td><td>Update status (RBAC enforced)</td></tr>
-                    <tr><td><span class="pill get">GET</span></td><td><code>/api/applications/{id}/history</code></td><td>Audit trail from SQLite</td></tr>
-                    <tr><td><span class="pill get">GET</span></td><td><code>/api/summary</code></td><td>Live aggregate counts</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-top"><h2 class="card-title">Live Status &amp; Source Breakdown</h2></div>
-              <div class="stacked" id="stackedBar"></div>
-              <div id="breakdownRows"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- LIST -->
-        <section id="view-list" class="panel-view">
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <h2 class="card-title">List Applications (<code>GET /api/applications</code>)</h2>
-                <div class="sub-muted" id="listMeta">Loading records from SQLite...</div>
-              </div>
-              <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-                <input class="input" id="fQuery" type="text" placeholder="Search ID..." style="width:140px;" oninput="loadApplications()" />
-                <select class="select" id="fStatus" style="width:128px;" onchange="loadApplications()">
-                  <option value="">All Status</option>
-                  <option value="pending">pending</option>
-                  <option value="open">open</option>
-                  <option value="closed">closed</option>
-                </select>
-                <select class="select" id="fRole" style="width:132px;" onchange="loadApplications()">
-                  <option value="">All Roles</option>
-                  <option value="owner">owner</option>
-                  <option value="agent">agent</option>
-                  <option value="requester">requester</option>
-                </select>
-                <select class="select" id="fReviewer" style="width:142px;" onchange="loadApplications()">
-                  <option value="">All Reviewers</option>
-                  <option value="recruiter">recruiter</option>
-                  <option value="viewer">viewer</option>
-                </select>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>ID</th><th>Role</th><th>Status</th><th>Submitted Date</th><th>Reviewer</th><th>Source</th><th>Action</th></tr></thead>
-                <tbody id="listBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- CREATE -->
-        <section id="view-create" class="panel-view">
-          <div class="grid-two">
-            <div class="card">
-              <div class="card-top">
-                <div>
-                  <h2 class="card-title">Create Synthetic Application (<code>POST /api/applications</code>)</h2>
-                  <div class="sub-muted">Creates a new record in SQLite without touching <code>input/practice-data.csv</code></div>
-                </div>
-              </div>
-
-              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:var(--sp-4);">
-                <button class="ctrl-btn" onclick="fillPreset(0)">Preset: APPLICATION-9001</button>
-                <button class="ctrl-btn" onclick="fillPreset(1)">Preset: APPLICATION-9002</button>
-                <button class="ctrl-btn" onclick="fillPreset(2)">Preset: APPLICATION-9003</button>
-              </div>
-
-              <div class="form-grid">
-                <div>
-                  <label class="field-lbl" for="cId">application_id</label>
-                  <input class="input" id="cId" value="APPLICATION-9001" />
-                </div>
-                <div>
-                  <label class="field-lbl" for="cRole">role (application)</label>
-                  <select class="select" id="cRole">
-                    <option value="requester">requester</option>
-                    <option value="owner">owner</option>
-                    <option value="agent">agent</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="field-lbl" for="cStatus">status</label>
-                  <select class="select" id="cStatus">
+                <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                  <input class="input" id="fQuery" type="text" placeholder="Search ID..." style="width:140px;" oninput="loadApplications()" />
+                  <select class="select" id="fStatus" style="width:128px;" onchange="loadApplications()">
+                    <option value="">All Status</option>
                     <option value="pending">pending</option>
                     <option value="open">open</option>
                     <option value="closed">closed</option>
                   </select>
-                </div>
-                <div>
-                  <label class="field-lbl" for="cReviewer">reviewer_role</label>
-                  <select class="select" id="cReviewer">
+                  <select class="select" id="fRole" style="width:132px;" onchange="loadApplications()">
+                    <option value="">All Roles</option>
+                    <option value="owner">owner</option>
+                    <option value="agent">agent</option>
+                    <option value="requester">requester</option>
+                  </select>
+                  <select class="select" id="fReviewer" style="width:142px;" onchange="loadApplications()">
+                    <option value="">All Reviewers</option>
                     <option value="recruiter">recruiter</option>
                     <option value="viewer">viewer</option>
                   </select>
                 </div>
               </div>
-              <div style="margin-bottom:var(--sp-4);">
-                <label class="field-lbl" for="cDate">submitted_date</label>
-                <input class="input" id="cDate" value="2026-12-29T10:00:00Z" />
-              </div>
-              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-                <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--text-soft); cursor:pointer;">
-                  <input type="checkbox" id="cStrictIso" /> Enforce <code>?strict_iso=true</code>
-                </label>
-                <button class="primary-btn" onclick="submitCreate()">POST /api/applications</button>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-top">
-                <h2 class="card-title">Response Inspector</h2>
-                <span class="pill" id="createHttpPill">Waiting</span>
-              </div>
-              <pre class="json-box" id="createRespBox">Submit a synthetic record to view the live HTTP response.</pre>
-            </div>
-          </div>
-        </section>
-
-        <!-- STATUS UPDATE -->
-        <section id="view-status" class="panel-view">
-          <div class="grid-two">
-            <div class="card">
-              <div class="card-top">
-                <div>
-                  <h2 class="card-title">Update Status (<code>PATCH /api/applications/{id}/status</code>)</h2>
-                  <div class="sub-muted">Backend enforces <code>viewer</code> read-only (<code>403</code>) &amp; terminal <code>closed</code> (<code>409</code>)</div>
-                </div>
-              </div>
-
-              <div class="form-grid">
-                <div>
-                  <label class="field-lbl" for="sRecord">Application Record</label>
-                  <select class="select" id="sRecord" onchange="loadDetailHistory()"></select>
-                </div>
-                <div>
-                  <label class="field-lbl" for="sActor">acting_reviewer_role</label>
-                  <select class="select" id="sActor" onchange="setRole(this.value)">
-                    <option value="recruiter">recruiter (permitted)</option>
-                    <option value="viewer">viewer (403 read-only)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div id="statusBanner" class="banner">Choose a record and click a target state to execute <code>PATCH /api/applications/{id}/status</code>.</div>
-
-              <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:var(--sp-4);">
-                <button class="ctrl-btn" onclick="submitStatus('pending')">Set &rarr; pending</button>
-                <button class="ctrl-btn" onclick="submitStatus('open')">Set &rarr; open</button>
-                <button class="ctrl-btn" onclick="submitStatus('closed')">Set &rarr; closed</button>
-              </div>
-
-              <pre class="json-box" id="statusRespBox">Status API JSON response will appear here.</pre>
-            </div>
-
-            <div class="card">
-              <div class="card-top">
-                <h2 class="card-title">SQLite Audit History</h2>
-                <span class="pill teal" id="histCountPill">0 events</span>
-              </div>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>From</th><th>To</th><th>Actor</th><th>Code</th><th>Timestamp</th></tr></thead>
-                  <tbody id="histBody"></tbody>
+                  <thead><tr><th>ID</th><th>Role</th><th>Status</th><th>Submitted Date</th><th>Reviewer</th><th>Source</th><th>Action</th></tr></thead>
+                  <tbody id="listBody"></tbody>
                 </table>
               </div>
             </div>
           </div>
+
+          <!-- CREATE PANE -->
+          <div class="api-pane" id="pane-create">
+            <div class="grid-two">
+              <div class="card">
+                <div class="card-top">
+                  <div>
+                    <h2 class="card-title">Create Synthetic Record (<code>POST /api/applications</code>)</h2>
+                    <div class="sub-muted">Writes to SQLite without touching <code>input/practice-data.csv</code></div>
+                  </div>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:var(--sp-4);">
+                  <button class="ctrl-btn" onclick="fillPreset(0)">APPLICATION-9001</button>
+                  <button class="ctrl-btn" onclick="fillPreset(1)">APPLICATION-9002</button>
+                  <button class="ctrl-btn" onclick="fillPreset(2)">APPLICATION-9003</button>
+                </div>
+
+                <div class="form-grid">
+                  <div>
+                    <label class="field-lbl" for="cId">application_id</label>
+                    <input class="input" id="cId" value="APPLICATION-9001" />
+                  </div>
+                  <div>
+                    <label class="field-lbl" for="cRole">role (application)</label>
+                    <select class="select" id="cRole">
+                      <option value="requester">requester</option>
+                      <option value="owner">owner</option>
+                      <option value="agent">agent</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-lbl" for="cStatus">status</label>
+                    <select class="select" id="cStatus">
+                      <option value="pending">pending</option>
+                      <option value="open">open</option>
+                      <option value="closed">closed</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-lbl" for="cReviewer">reviewer_role</label>
+                    <select class="select" id="cReviewer">
+                      <option value="recruiter">recruiter</option>
+                      <option value="viewer">viewer</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="margin-bottom:var(--sp-4);">
+                  <label class="field-lbl" for="cDate">submitted_date</label>
+                  <input class="input" id="cDate" value="2026-12-29T10:00:00Z" />
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                  <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--text-soft); cursor:pointer;">
+                    <input type="checkbox" id="cStrictIso" /> Enforce <code>?strict_iso=true</code>
+                  </label>
+                  <button class="primary-btn" onclick="submitCreate()">POST /api/applications</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-top">
+                  <h2 class="card-title">Response Inspector</h2>
+                  <span class="pill" id="createHttpPill">Waiting</span>
+                </div>
+                <pre class="json-box" id="createRespBox">Submit a synthetic record to view the live HTTP response.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATUS PANE -->
+          <div class="api-pane" id="pane-status">
+            <div class="grid-two">
+              <div class="card">
+                <div class="card-top">
+                  <div>
+                    <h2 class="card-title">Update Status (<code>PATCH /api/applications/{id}/status</code>)</h2>
+                    <div class="sub-muted">Enforces <code>viewer</code> read-only (<code>403</code>) &amp; terminal <code>closed</code> (<code>409</code>)</div>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div>
+                    <label class="field-lbl" for="sRecord">Application Record</label>
+                    <select class="select" id="sRecord" onchange="loadDetailHistory()"></select>
+                  </div>
+                  <div>
+                    <label class="field-lbl" for="sActor">acting_reviewer_role</label>
+                    <select class="select" id="sActor" onchange="setRole(this.value)">
+                      <option value="recruiter">recruiter (permitted)</option>
+                      <option value="viewer">viewer (403 read-only)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="statusBanner" class="banner">Choose a record and click a target state to execute <code>PATCH /api/applications/{id}/status</code>.</div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:var(--sp-4);">
+                  <button class="ctrl-btn" onclick="submitStatus('pending')">Set &rarr; pending</button>
+                  <button class="ctrl-btn" onclick="submitStatus('open')">Set &rarr; open</button>
+                  <button class="ctrl-btn" onclick="submitStatus('closed')">Set &rarr; closed</button>
+                </div>
+
+                <pre class="json-box" id="statusRespBox">Status API JSON response will appear here.</pre>
+              </div>
+
+              <div class="card">
+                <div class="card-top">
+                  <h2 class="card-title">SQLite Audit History</h2>
+                  <span class="pill teal" id="histCountPill">0 events</span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>From</th><th>To</th><th>Actor</th><th>Code</th><th>Timestamp</th></tr></thead>
+                    <tbody id="histBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <!-- ASSUMPTIONS & DECISIONS -->
+        <!-- 2. ASSUMPTIONS, DECISIONS & LIMITATIONS -->
         <section id="view-assumptions" class="panel-view">
           <div class="grid-two">
             <div class="card">
@@ -636,7 +633,7 @@
                 <h2 class="card-title">3. Placeholder Dates Preserved</h2>
                 <span class="pill teal">Supplied Fact</span>
               </div>
-              <div class="sub-muted"><code>data-dictionary.csv</code> lists <code>ISO date/time</code>, while supplied rows store <code>Submitted Date 1</code>&ndash;<code>5</code>. Values are preserved verbatim and flagged <code>PLACEHOLDER_SYNTHETIC</code> (strict rejection available via <code>?strict_iso=true</code>).</div>
+              <div class="sub-muted"><code>data-dictionary.csv</code> lists <code>ISO date/time</code>, while supplied rows store <code>Submitted Date 1</code>&ndash;<code>5</code>. Values are preserved verbatim and flagged <code>PLACEHOLDER_SYNTHETIC</code> (strict rejection via <code>?strict_iso=true</code>).</div>
             </div>
             <div class="card">
               <div class="card-top">
@@ -650,26 +647,26 @@
                 <h2 class="card-title">5. Zero-Dependency API &amp; SQLite</h2>
                 <span class="pill closed">Proposed Decision</span>
               </div>
-              <div class="sub-muted">Built with Python standard library (<code>ThreadingHTTPServer</code> + <code>sqlite3</code>) so reviewers can run everything locally without installing packages. Original CSV is seeded idempotently and never overwritten.</div>
+              <div class="sub-muted">Built with Python standard library (<code>ThreadingHTTPServer</code> + <code>sqlite3</code>) for zero-setup reproducibility. Original CSV is seeded idempotently and never modified.</div>
             </div>
             <div class="card">
               <div class="card-top">
                 <h2 class="card-title">6. Synthetic Demo Records</h2>
                 <span class="pill closed">Proposed Decision</span>
               </div>
-              <div class="sub-muted">Create/update demos use clearly labeled fictional fixtures (<code>APPLICATION-9001</code>&ndash;<code>9003</code>) in <code>data/synthetic-examples.json</code>, tagged <code>source="synthetic_api"</code> inside SQLite.</div>
+              <div class="sub-muted">Create/update demos use clearly labeled fictional records (<code>APPLICATION-9001</code>&ndash;<code>9003</code>) in <code>data/synthetic-examples.json</code>, tagged <code>source="synthetic_api"</code> in SQLite.</div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-top"><h2 class="card-title">Known Limitations</h2></div>
+            <div class="card-top"><h2 class="card-title">Limitations</h2></div>
             <div class="row-line"><span><strong>Simulated authentication</strong></span><span class="sub-muted">No user accounts exist in supplied data; <code>acting_reviewer_role</code> is sent explicitly in request JSON to demonstrate server-side RBAC.</span></div>
             <div class="row-line"><span><strong>Non-ISO placeholder dates</strong></span><span class="sub-muted">Chronological date-range filtering is not performed on <code>Submitted Date 1</code>&ndash;<code>5</code>.</span></div>
-            <div class="row-line"><span><strong>Local sandbox scope</strong></span><span class="sub-muted">Permissive CORS for local <code>127.0.0.1</code> testing; no delete endpoint is exposed to preserve audit history.</span></div>
+            <div class="row-line"><span><strong>Local sandbox scope</strong></span><span class="sub-muted">Runs locally on <code>127.0.0.1</code>; no delete endpoint is exposed to preserve audit history.</span></div>
           </div>
         </section>
 
-        <!-- SUPPLIED INPUTS -->
+        <!-- 3. SUPPLIED INPUTS -->
         <section id="view-inputs" class="panel-view">
           <div class="grid-two">
             <div class="card">
@@ -688,7 +685,7 @@
                 <h2 class="card-title">Labeled Synthetic Fixtures</h2>
                 <span class="pill teal">data/</span>
               </div>
-              <div class="sub-muted" style="margin-bottom:var(--sp-3);">Stored separately from supplied inputs in <code>data/synthetic-examples.json</code>:</div>
+              <div class="sub-muted" style="margin-bottom:var(--sp-3);">Stored separately in <code>data/synthetic-examples.json</code>:</div>
               <div id="syntheticExamplesList"></div>
             </div>
           </div>
@@ -707,12 +704,20 @@
           </div>
         </section>
 
-        <!-- VALIDATION & RESULT -->
-        <section id="view-validation" class="panel-view">
+        <!-- 4. DEMONSTRATE RESULT & VALIDATION -->
+        <section id="view-result" class="panel-view">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="card">
+            <div class="card-top"><h2 class="card-title">Live Status &amp; Source Breakdown</h2></div>
+            <div class="stacked" id="stackedBar"></div>
+            <div id="breakdownRows"></div>
+          </div>
+
           <div class="card">
             <div class="card-top">
               <div>
-                <h2 class="card-title">Validation Evidence</h2>
+                <h2 class="card-title">Evidence of Validation</h2>
                 <div class="sub-muted">Loaded from <code>validation/validation-results.csv</code></div>
               </div>
               <span class="pill open" id="valPill">0 / 0 Passing</span>
@@ -728,7 +733,7 @@
           <div class="card">
             <div class="card-top">
               <div>
-                <h2 class="card-title">Demonstrated API Output Transcript</h2>
+                <h2 class="card-title">Working Output Transcript</h2>
                 <div class="sub-muted">Loaded from <code>output/api-responses-sample.json</code></div>
               </div>
               <span class="pill teal" id="sampleCountPill">0 calls</span>
@@ -742,21 +747,18 @@
 
   <script>
     const TITLES = {
-      overview: "Overview",
-      list: "List Applications",
-      create: "Create Application",
-      status: "Status Updates",
+      api: "Application API",
       assumptions: "Assumptions & Decisions",
       inputs: "Supplied Inputs",
-      validation: "Result & Validation",
+      result: "Demonstrate Result",
     };
 
     let allRecords = [];
     let presets = [];
     let valRows = [];
-    let activeView = "overview";
+    let activeView = "api";
     let activeRole = "recruiter";
-    let historyTrail = ["overview"];
+    let historyTrail = ["api"];
 
     function parseCSV(text) {
       const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim().split("\n");
@@ -803,6 +805,17 @@
       document.getElementById("themeToggle").textContent = dark ? "Light Mode" : "Dark Mode";
     }
 
+    function setApiTab(tab, selectedId = "") {
+      ["list", "create", "status"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+        document.getElementById("pane-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "status" && selectedId) {
+        document.getElementById("sRecord").value = selectedId;
+        loadDetailHistory();
+      }
+    }
+
     function setRole(role) {
       activeRole = role;
       document.getElementById("lensRoleSelect").value = role;
@@ -817,7 +830,7 @@
       renderCrumb();
     }
 
-    function goView(view, selectedId = "") {
+    function goView(view) {
       if (view !== activeView) {
         historyTrail.push(view);
         if (historyTrail.length > 5) historyTrail.shift();
@@ -826,10 +839,6 @@
       document.querySelectorAll(".panel-view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + view).classList.add("active");
       document.getElementById("topHeading").textContent = TITLES[view] || view;
-      if (view === "status" && selectedId) {
-        document.getElementById("sRecord").value = selectedId;
-        loadDetailHistory();
-      }
       renderSidebar();
       renderCrumb();
       closeMobileNav();
@@ -866,31 +875,11 @@
       const passed = valRows.filter(v => (v.pass_fail || "").toUpperCase() === "PASS").length;
       document.getElementById("sidebarNav").innerHTML = `
         <div class="nav-group">
-          <div class="nav-heading hide-col">API Workspace</div>
-          <button class="nav-btn ${activeView === "overview" ? "active" : ""}" onclick="goView('overview')">
-            <span class="nav-btn-left">${ico('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')}<span class="hide-col">Overview</span></span>
-            <span class="nav-count hide-col">${allRecords.length}</span>
+          <div class="nav-heading hide-col">Project Scope</div>
+          <button class="nav-btn ${activeView === "api" ? "active" : ""}" onclick="goView('api')">
+            <span class="nav-btn-left">${ico('<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/>')}<span class="hide-col">Application API</span></span>
+            <span class="nav-count ${activeRole === "viewer" ? "rose" : "teal"} hide-col">${allRecords.length}</span>
           </button>
-          <button class="nav-btn ${activeView === "list" ? "active" : ""}" onclick="goView('list')">
-            <span class="nav-btn-left">${ico('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>')}<span class="hide-col">List Applications</span></span>
-            <span class="nav-count hide-col">GET</span>
-          </button>
-          <button class="nav-btn ${activeView === "create" ? "active" : ""}" onclick="goView('create')">
-            <span class="nav-btn-left">${ico('<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>')}<span class="hide-col">Create Record</span></span>
-            <span class="nav-count teal hide-col">POST</span>
-          </button>
-          <button class="nav-btn ${activeView === "status" ? "active" : ""}" onclick="goView('status')">
-            <span class="nav-btn-left">${ico('<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>')}<span class="hide-col">Status Updates</span></span>
-            <span class="nav-count ${activeRole === "viewer" ? "rose" : "teal"} hide-col">PATCH</span>
-          </button>
-          <button class="nav-btn ${activeView === "validation" ? "active" : ""}" onclick="goView('validation')">
-            <span class="nav-btn-left">${ico('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}<span class="hide-col">Result &amp; Validation</span></span>
-            <span class="nav-count hide-col">${passed}/${valRows.length}</span>
-          </button>
-        </div>
-
-        <div class="nav-group">
-          <div class="nav-heading hide-col">Project Record</div>
           <button class="nav-btn ${activeView === "assumptions" ? "active" : ""}" onclick="goView('assumptions')">
             <span class="nav-btn-left">${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>')}<span class="hide-col">Assumptions &amp; Decisions</span></span>
             <span class="nav-count hide-col">6</span>
@@ -898,6 +887,10 @@
           <button class="nav-btn ${activeView === "inputs" ? "active" : ""}" onclick="goView('inputs')">
             <span class="nav-btn-left">${ico('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>')}<span class="hide-col">Supplied Inputs</span></span>
             <span class="nav-count hide-col">4</span>
+          </button>
+          <button class="nav-btn ${activeView === "result" ? "active" : ""}" onclick="goView('result')">
+            <span class="nav-btn-left">${ico('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}<span class="hide-col">Demonstrate Result</span></span>
+            <span class="nav-count teal hide-col">${passed}/${valRows.length}</span>
           </button>
         </div>
       `;
@@ -926,15 +919,15 @@
       const closedPct = Math.round((closedC / total) * 100);
 
       document.getElementById("kpiGrid").innerHTML = `
-        <div class="card kpi" onclick="goView('list')">
+        <div class="card kpi">
           <div><div class="kpi-label">Total Records (SQLite)</div><div class="kpi-value">${sum.total_records}</div><div class="kpi-sub">${apiC} created via POST API</div></div>
           ${ringSvg(100, "var(--cobalt)")}
         </div>
-        <div class="card kpi" onclick="document.getElementById('fStatus').value='open'; goView('list'); loadApplications();">
+        <div class="card kpi">
           <div><div class="kpi-label">Open Applications</div><div class="kpi-value">${openC}</div><div class="kpi-sub">Active processing</div></div>
           ${ringSvg(openPct, "var(--teal)")}
         </div>
-        <div class="card kpi" onclick="document.getElementById('fStatus').value='pending'; goView('list'); loadApplications();">
+        <div class="card kpi">
           <div><div class="kpi-label">Pending Review</div><div class="kpi-value">${pendC}</div><div class="kpi-sub">Intake queue</div></div>
           ${ringSvg(pendPct, "var(--amber)")}
         </div>
@@ -984,7 +977,7 @@
           <td>${rec.submitted_date}</td>
           <td>${rec.reviewer_role}</td>
           <td><span class="pill ${rec.source === "synthetic_api" ? "teal" : ""}">${rec.source}</span></td>
-          <td><button class="ctrl-btn" style="height:28px;font-size:0.72rem;" onclick="goView('status', '${rec.application_id}')">Update</button></td>
+          <td><button class="ctrl-btn" style="height:28px;font-size:0.72rem;" onclick="setApiTab('status', '${rec.application_id}')">Update</button></td>
         </tr>
       `).join("");
     }
@@ -1062,22 +1055,21 @@
       await loadDetailHistory();
     }
 
-    async function loadValidation() {
-      const text = await fetch("/validation/validation-results.csv").then(r => r.ok ? r.text() : "").catch(() => "");
-      valRows = parseCSV(text);
+    async function loadInputsAndValidation() {
+      const [valText, dictText, sampleJson] = await Promise.all([
+        fetch("/validation/validation-results.csv").then(r => r.ok ? r.text() : "").catch(() => ""),
+        fetch("/input/data-dictionary.csv").then(r => r.ok ? r.text() : "").catch(() => ""),
+        fetch("/output/api-responses-sample.json").then(r => r.ok ? r.json() : { samples: [] }).catch(() => ({ samples: [] })),
+      ]);
+
+      valRows = parseCSV(valText);
       const passed = valRows.filter(v => (v.pass_fail || "").toUpperCase() === "PASS").length;
       document.getElementById("valPill").textContent = `${passed} / ${valRows.length} Passing`;
       document.getElementById("valBody").innerHTML = valRows.map(v => {
         const st = (v.pass_fail || "PENDING").toUpperCase();
         return `<tr><td><code>${v.test_id}</code></td><td>${v.test_case}</td><td>${v.expected}</td><td>${v.observed}</td><td><code>${v.evidence}</code></td><td><span class="pill ${st === "PASS" ? "open" : st === "FAIL" ? "err" : "pending"}">${st}</span></td></tr>`;
       }).join("");
-    }
 
-    async function loadInputsAndSamples() {
-      const [dictText, sampleJson] = await Promise.all([
-        fetch("/input/data-dictionary.csv").then(r => r.ok ? r.text() : "").catch(() => ""),
-        fetch("/output/api-responses-sample.json").then(r => r.ok ? r.json() : { samples: [] }).catch(() => ({ samples: [] })),
-      ]);
       const dictRows = parseCSV(dictText);
       document.getElementById("dictBody").innerHTML = dictRows.map(d =>
         `<tr><td><code>${d.field}</code></td><td><code>${d.example}</code></td><td>${d.meaning_or_unit}</td></tr>`
@@ -1109,8 +1101,7 @@
 
       const exJson = await fetch("/data/synthetic-examples.json").then(r => r.json()).catch(() => ({ examples: [] }));
       presets = exJson.examples || [];
-      await loadValidation();
-      await loadInputsAndSamples();
+      await loadInputsAndValidation();
       await refreshSummaryAndAll();
       await loadApplications();
       await loadDetailHistory();
