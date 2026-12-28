@@ -614,7 +614,100 @@
           </div>
         </section>
 
-        <!-- VALIDATION -->
+        <!-- ASSUMPTIONS & DECISIONS -->
+        <section id="view-assumptions" class="panel-view">
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-top">
+                <h2 class="card-title">1. Core Schema &amp; Status Values</h2>
+                <span class="pill teal">Supplied Fact</span>
+              </div>
+              <div class="sub-muted">24 unique records with 5 fields (<code>application_id</code>, <code>role</code>, <code>status</code>, <code>submitted_date</code>, <code>reviewer_role</code>). Only 3 statuses exist: <code>pending</code> (10), <code>open</code> (9), and <code>closed</code> (5).</div>
+            </div>
+            <div class="card">
+              <div class="card-top">
+                <h2 class="card-title">2. Role Separation</h2>
+                <span class="pill teal">Supplied Fact</span>
+              </div>
+              <div class="sub-muted">Application <code>role</code> (<code>owner</code>, <code>agent</code>, <code>requester</code>) is strictly separate from <code>reviewer_role</code> (<code>recruiter</code>, <code>viewer</code>) and never confused with mutation authority.</div>
+            </div>
+            <div class="card">
+              <div class="card-top">
+                <h2 class="card-title">3. Placeholder Dates Preserved</h2>
+                <span class="pill teal">Supplied Fact</span>
+              </div>
+              <div class="sub-muted"><code>data-dictionary.csv</code> lists <code>ISO date/time</code>, while supplied rows store <code>Submitted Date 1</code>&ndash;<code>5</code>. Values are preserved verbatim and flagged <code>PLACEHOLDER_SYNTHETIC</code> (strict rejection available via <code>?strict_iso=true</code>).</div>
+            </div>
+            <div class="card">
+              <div class="card-top">
+                <h2 class="card-title">4. Transition Rules &amp; RBAC</h2>
+                <span class="pill closed">Proposed Decision</span>
+              </div>
+              <div class="sub-muted">Permitted: <code>pending &rarr; open</code>, <code>pending &rarr; closed</code>, <code>open &rarr; closed</code> by <code>recruiter</code>. Blocked: <code>viewer</code> mutations (<code>403</code>), <code>closed &rarr; any</code> (<code>409</code>), and <code>open &rarr; pending</code> (<code>409</code>).</div>
+            </div>
+            <div class="card">
+              <div class="card-top">
+                <h2 class="card-title">5. Zero-Dependency API &amp; SQLite</h2>
+                <span class="pill closed">Proposed Decision</span>
+              </div>
+              <div class="sub-muted">Built with Python standard library (<code>ThreadingHTTPServer</code> + <code>sqlite3</code>) so reviewers can run everything locally without installing packages. Original CSV is seeded idempotently and never overwritten.</div>
+            </div>
+            <div class="card">
+              <div class="card-top">
+                <h2 class="card-title">6. Synthetic Demo Records</h2>
+                <span class="pill closed">Proposed Decision</span>
+              </div>
+              <div class="sub-muted">Create/update demos use clearly labeled fictional fixtures (<code>APPLICATION-9001</code>&ndash;<code>9003</code>) in <code>data/synthetic-examples.json</code>, tagged <code>source="synthetic_api"</code> inside SQLite.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top"><h2 class="card-title">Known Limitations</h2></div>
+            <div class="row-line"><span><strong>Simulated authentication</strong></span><span class="sub-muted">No user accounts exist in supplied data; <code>acting_reviewer_role</code> is sent explicitly in request JSON to demonstrate server-side RBAC.</span></div>
+            <div class="row-line"><span><strong>Non-ISO placeholder dates</strong></span><span class="sub-muted">Chronological date-range filtering is not performed on <code>Submitted Date 1</code>&ndash;<code>5</code>.</span></div>
+            <div class="row-line"><span><strong>Local sandbox scope</strong></span><span class="sub-muted">Permissive CORS for local <code>127.0.0.1</code> testing; no delete endpoint is exposed to preserve audit history.</span></div>
+          </div>
+        </section>
+
+        <!-- SUPPLIED INPUTS -->
+        <section id="view-inputs" class="panel-view">
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-top">
+                <h2 class="card-title">Unmodified Supplied Inputs</h2>
+                <span class="pill open">input/</span>
+              </div>
+              <div class="row-line"><code>input/practice-data.csv</code><span class="sub-muted">24 fictional records, 5 fields</span></div>
+              <div class="row-line"><code>input/mock-input.json</code><span class="sub-muted">24 matching JSON objects</span></div>
+              <div class="row-line"><code>input/data-dictionary.csv</code><span class="sub-muted">Field definitions &amp; units</span></div>
+              <div class="row-line"><code>input/validation-template.csv</code><span class="sub-muted">Baseline cases T01&ndash;T03</span></div>
+            </div>
+
+            <div class="card">
+              <div class="card-top">
+                <h2 class="card-title">Labeled Synthetic Fixtures</h2>
+                <span class="pill teal">data/</span>
+              </div>
+              <div class="sub-muted" style="margin-bottom:var(--sp-3);">Stored separately from supplied inputs in <code>data/synthetic-examples.json</code>:</div>
+              <div id="syntheticExamplesList"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <h2 class="card-title">Supplied Data Dictionary</h2>
+              <span class="pill closed">input/data-dictionary.csv</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Field</th><th>Example</th><th>Documented Meaning / Unit</th></tr></thead>
+                <tbody id="dictBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VALIDATION & RESULT -->
         <section id="view-validation" class="panel-view">
           <div class="card">
             <div class="card-top">
@@ -631,6 +724,17 @@
               </table>
             </div>
           </div>
+
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h2 class="card-title">Demonstrated API Output Transcript</h2>
+                <div class="sub-muted">Loaded from <code>output/api-responses-sample.json</code></div>
+              </div>
+              <span class="pill teal" id="sampleCountPill">0 calls</span>
+            </div>
+            <div id="sampleTranscriptBox" style="display:grid; gap:var(--sp-3);"></div>
+          </div>
         </section>
       </div>
     </div>
@@ -642,7 +746,9 @@
       list: "List Applications",
       create: "Create Application",
       status: "Status Updates",
-      validation: "Validation Evidence",
+      assumptions: "Assumptions & Decisions",
+      inputs: "Supplied Inputs",
+      validation: "Result & Validation",
     };
 
     let allRecords = [];
@@ -778,8 +884,20 @@
             <span class="nav-count ${activeRole === "viewer" ? "rose" : "teal"} hide-col">PATCH</span>
           </button>
           <button class="nav-btn ${activeView === "validation" ? "active" : ""}" onclick="goView('validation')">
-            <span class="nav-btn-left">${ico('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}<span class="hide-col">Validation</span></span>
+            <span class="nav-btn-left">${ico('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}<span class="hide-col">Result &amp; Validation</span></span>
             <span class="nav-count hide-col">${passed}/${valRows.length}</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-heading hide-col">Project Record</div>
+          <button class="nav-btn ${activeView === "assumptions" ? "active" : ""}" onclick="goView('assumptions')">
+            <span class="nav-btn-left">${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>')}<span class="hide-col">Assumptions &amp; Decisions</span></span>
+            <span class="nav-count hide-col">6</span>
+          </button>
+          <button class="nav-btn ${activeView === "inputs" ? "active" : ""}" onclick="goView('inputs')">
+            <span class="nav-btn-left">${ico('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>')}<span class="hide-col">Supplied Inputs</span></span>
+            <span class="nav-count hide-col">4</span>
           </button>
         </div>
       `;
@@ -955,6 +1073,34 @@
       }).join("");
     }
 
+    async function loadInputsAndSamples() {
+      const [dictText, sampleJson] = await Promise.all([
+        fetch("/input/data-dictionary.csv").then(r => r.ok ? r.text() : "").catch(() => ""),
+        fetch("/output/api-responses-sample.json").then(r => r.ok ? r.json() : { samples: [] }).catch(() => ({ samples: [] })),
+      ]);
+      const dictRows = parseCSV(dictText);
+      document.getElementById("dictBody").innerHTML = dictRows.map(d =>
+        `<tr><td><code>${d.field}</code></td><td><code>${d.example}</code></td><td>${d.meaning_or_unit}</td></tr>`
+      ).join("");
+
+      document.getElementById("syntheticExamplesList").innerHTML = presets.map(ex =>
+        `<div class="row-line"><span><code>${ex.application_id}</code> &middot; ${ex.role} / ${ex.reviewer_role}</span><span class="pill ${ex.status}">${ex.status}</span></div>`
+      ).join("");
+
+      const samples = sampleJson.samples || [];
+      document.getElementById("sampleCountPill").textContent = `${samples.length} calls`;
+      document.getElementById("sampleTranscriptBox").innerHTML = samples.map(s => {
+        const ok = s.http_status >= 200 && s.http_status < 300;
+        return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-alt);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+            <strong style="font-size:0.83rem;">${s.step} &middot; <code>${s.request}</code></strong>
+            <span class="pill ${ok ? "open" : "err"}">HTTP ${s.http_status}</span>
+          </div>
+          <pre class="json-box" style="max-height:140px;background:var(--surface);">${JSON.stringify(s.response, null, 2)}</pre>
+        </div>`;
+      }).join("");
+    }
+
     async function init() {
       const dark = localStorage.getItem("swynex-api-theme") === "dark";
       document.body.classList.toggle("dark", dark);
@@ -964,6 +1110,7 @@
       const exJson = await fetch("/data/synthetic-examples.json").then(r => r.json()).catch(() => ({ examples: [] }));
       presets = exJson.examples || [];
       await loadValidation();
+      await loadInputsAndSamples();
       await refreshSummaryAndAll();
       await loadApplications();
       await loadDetailHistory();
